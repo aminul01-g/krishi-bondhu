@@ -101,8 +101,7 @@ graph TD
 > **Note:** The CrewAI agents are LLM reasoning personas — they do **not** call
 > the service layer through bound tools. Deterministic domain calculations are
 > reached via the feature endpoints → service layer. Keeping the two paths
-> distinct is intentional; see [`PROJECT_AUDIT_REPORT.md`](./PROJECT_AUDIT_REPORT.md)
-> for the rationale and roadmap.
+> distinct is intentional; the rationale and roadmap are described in this README.
 
 ## Features
 
@@ -152,6 +151,4 @@ python -m pytest --tb=short
 
 ## Documentation
 
-- [Project Audit Report](./PROJECT_AUDIT_REPORT.md)
-- [Fix Verification Report](./FIX_VERIFICATION_REPORT.md)
 - [Farmer Guide (Bengali)](./docs/FARMER_GUIDE_BN.md)
