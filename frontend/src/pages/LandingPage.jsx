@@ -181,21 +181,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonial */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-14 md:py-20 text-center">
-        <div className="text-5xl text-accent leading-none mb-4">“</div>
-        <blockquote className="text-lg sm:text-xl font-medium text-text-primary leading-relaxed mb-6">
-          {t('landing.testimonial_quote')}
-        </blockquote>
-        <div className="flex items-center justify-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-primary/15 flex items-center justify-center text-lg">🧑‍🌾</div>
-          <div className="text-left">
-            <div className="font-semibold text-text-primary text-sm">{t('landing.testimonial_author')}</div>
-            <div className="text-xs text-text-secondary">{t('landing.testimonial_role')}</div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA band */}
       <section className="brand-gradient text-white">
         <div className="dot-texture">
