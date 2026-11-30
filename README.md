@@ -12,7 +12,7 @@ short_description: KrishiBondhu – AI-Powered Farmer Assistant built during BUB
 # KrishiBondhu (কৃষি বন্ধু)
 *Intelligent Farm Companion*
 
-KrishiBondhu is an AI-powered agricultural assistant designed specifically for farmers in Bangladesh. It leverages advanced computer vision, machine learning, and multi-agent systems to provide hyper-localized, real-time advice on crop diseases, irrigation, market trends, and emergency assistance.
+KrishiBondhu is an agricultural assistant for farmers in Bangladesh, built as a hackathon prototype. It combines a CrewAI conversational path (LLM personas — they do not call the service layer through bound tools) with deterministic feature endpoints: a 3-tier vision fallback, Hargreaves-Samani irrigation, Prophet/seasonal market trends, and a Random Forest yield model trained on synthetic data. Advice is localised to Bangladeshi districts and seasons; it is not real-time data and no model here was trained on field-measured data.
 
 **[Live demo on Hugging Face Spaces](https://huggingface.co/spaces/aminul01-hg/KrishiBondhu)**
 
@@ -108,9 +108,9 @@ graph TD
 ## Features
 
 - **Crop Disease Detection:** Upload an image of your crop and get a diagnosis via a 3-tier vision fallback chain (HuggingFace ViT → Groq Vision → Rule Engine).
-- **Smart Irrigation:** Calculates water requirements using the scientific Hargreaves-Samani ET₀ equation and satellite root-zone wetness data.
-- **Market Intelligence:** Tracks wholesale prices and predicts trends using Prophet, with Redis caching for speed.
-- **Yield Prediction:** Uses a trained Random Forest model based on historical data and environmental inputs.
+- **Smart Irrigation:** Calculates water requirements using the scientific Hargreaves-Samani ET₀ equation and a soil-water balance (root-zone available water capacity from root depth and a loam assumption), fed by NASA POWER weather data. No live satellite wetness feed is wired in.
+- **Market Intelligence:** Tracks wholesale prices and forecasts 7-day trends — Prophet fitted on live price history when available, otherwise a calibrated seasonal model. No pre-trained Prophet models ship in the repo; Redis caching for speed.
+- **Yield Prediction:** Random Forest trained on 800 synthetic, agronomy-grounded rows (formula-generated, seed 42) — no field-measured training data exists. At inference time NDVI is a weather-derived estimate, flagged `ndvi_estimated`, not satellite data.
 - **Offline Mode:** Seamless synchronization for remote areas via IndexedDB queuing.
 - **Bilingual Interface:** Built-in Bengali/English support.
 
@@ -144,7 +144,7 @@ docker compose up --build
 
 ## Running Tests
 
-The backend includes a comprehensive pytest suite (unit + integration).
+The backend includes a pytest suite (unit + integration): 104 tests across 13 files.
 
 ```bash
 cd backend
