@@ -107,10 +107,10 @@ graph TD
 
 ## Features
 
-- **Crop Disease Detection:** Upload an image of your crop and get a diagnosis via a 3-tier vision fallback chain (HuggingFace ViT → Groq Vision → Rule Engine).
+- **Crop Disease Detection:** Upload an image of your crop and get a diagnosis via a 3-tier vision fallback chain (HuggingFace ViT → Groq Vision → Rule Engine). When the hosted models are unreachable, the offline tier returns canned text or a hard-coded damage estimate — not a confirmed diagnosis — and no accuracy has been measured for any tier.
 - **Smart Irrigation:** Calculates water requirements using the scientific Hargreaves-Samani ET₀ equation and a soil-water balance (root-zone available water capacity from root depth and a loam assumption), fed by NASA POWER weather data. No live satellite wetness feed is wired in.
 - **Market Intelligence:** Tracks wholesale prices and forecasts 7-day trends — Prophet fitted on live price history when available, otherwise a calibrated seasonal model. No pre-trained Prophet models ship in the repo; Redis caching for speed.
-- **Yield Prediction:** Random Forest trained on 800 synthetic, agronomy-grounded rows (formula-generated, seed 42) — no field-measured training data exists. At inference time NDVI is a weather-derived estimate, flagged `ndvi_estimated`, not satellite data.
+- **Yield Prediction:** Random Forest trained on 800 synthetic, agronomy-grounded rows (formula-generated, seed 42) — no field-measured training data exists. At inference time NDVI is a weather-derived estimate, flagged `ndvi_estimated`, not satellite data. The committed model file is a Git LFS pointer — run `git lfs pull` or retrain with `backend/scripts/train_yield_model.py`.
 - **Offline Mode:** Seamless synchronization for remote areas via IndexedDB queuing.
 - **Bilingual Interface:** Built-in Bengali/English support.
 
