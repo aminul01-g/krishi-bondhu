@@ -14,6 +14,8 @@ short_description: KrishiBondhu – AI-Powered Farmer Assistant built during BUB
 
 KrishiBondhu is an AI-powered agricultural assistant designed specifically for farmers in Bangladesh. It leverages advanced computer vision, machine learning, and multi-agent systems to provide hyper-localized, real-time advice on crop diseases, irrigation, market trends, and emergency assistance.
 
+**[Live demo on Hugging Face Spaces](https://huggingface.co/spaces/aminul01-hg/KrishiBondhu)**
+
 ## System Architecture
 
 KrishiBondhu uses **two complementary backend paths**:
