@@ -79,6 +79,12 @@ jobs:
         run: |
           cd backend
           pip install -r requirements.txt
+          # crewai-tools is installed --no-deps: its lancedb>=0.5.4,<0.6.0
+          # requirement has no Python 3.11+ installable version (lancedb 0.5.x
+          # needs Python <3.11). Nothing in this repo imports lancedb, and its
+          # import-time deps (embedchain, requests, selenium) are in
+          # requirements.txt, so --no-deps is safe here.
+          pip install --no-deps crewai-tools==0.1.6
           pip install pytest-cov
       - name: Run Tests with coverage
         env:
