@@ -27,13 +27,21 @@ apscheduler==3.11.2
 
 # AI & LLM Orchestration
 crewai==0.28.8
-crewai-tools==0.1.6
+# crewai-tools is NOT listed here: it is installed with --no-deps in CI
+# (.github/workflows/test.yml). Its lancedb>=0.5.4,<0.6.0 requirement has no
+# Python 3.11+ installable version, and nothing in this repo imports lancedb
+# (crewai_tools only imports it in adapters/lancedb_adapter.py, which no
+# tool uses). The three packages below are crewai-tools import-time deps
+# that nothing else in this file declares; versions match the working venv.
+embedchain==0.1.113
+requests==2.33.1
+selenium==4.43.0
 langchain==0.1.20
 langchain-community==0.0.38
 langchain-core==0.1.53
-langchain-huggingface>=0.1.0
+langchain-huggingface==0.0.3
 langchain-google-genai==1.0.4
-langchain-groq>=0.1.0
+langchain-groq==0.1.5
 openai==1.109.1
 transformers==5.3.0
 sentence-transformers==5.4.1
