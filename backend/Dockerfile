@@ -17,8 +17,12 @@ RUN pip install --no-cache-dir -r requirements-heavy.txt --extra-index-url https
 
 # Install remaining dependencies
 COPY requirements-lock.txt .
-# Allow slightly looser constraints if strict versions conflict with CPU wheels
-RUN pip install --no-cache-dir -r requirements-lock.txt
+# --no-deps: requirements-lock.txt is a fully-resolved uv lockfile (every
+# transitive dep is pinned), so pip must NOT re-resolve dependencies.
+# Re-resolving would fail: crewai-tools 0.1.6 declares
+# lancedb>=0.5.4,<0.6.0, which has no Python 3.11+ installable version, and
+# nothing in this repo imports lancedb (see requirements.txt).
+RUN pip install --no-cache-dir --no-deps -r requirements-lock.txt
 
 COPY . .
 

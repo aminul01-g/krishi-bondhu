@@ -351,8 +351,6 @@ kiwisolver==1.5.0
     # via matplotlib
 kubernetes==35.0.0
     # via chromadb
-lancedb==0.5.7
-    # via crewai-tools
 langchain==0.1.20
     # via
     #   crewai
