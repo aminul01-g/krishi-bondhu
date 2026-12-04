@@ -88,14 +88,13 @@ def test_retrieval_semantic_returns_ranked_sources():
     layer = RetrievalLayer()
     sources = layer.retrieve("rice stem borer management", k=3)
     assert sources
-    # The stem-borer doc must be among the top results for a stem-borer
-    # query. An exact #1 assertion is not stable across the two retrieval
-    # paths: the keyword fallback ranks it #1, but the semantic model
-    # (paraphrase-multilingual-MiniLM) ranks the Aman calendar first on this
-    # corpus, so #1 depends on which path runs. Top-k membership is the
-    # property the retrieval layer should guarantee.
-    assert "stem-borer" in [s.id for s in sources], (
-        f"stem-borer not in top-3: {[s.id for s in sources]}"
+    # The stem-borer doc must rank first: its title is the exact query and
+    # it is the only doc about stem-borer management. Retrieval is a hybrid
+    # of semantic similarity and keyword overlap — semantic-only ranked it
+    # 4th (sims 0.646 / 0.597 / 0.539 for the agronomy docs vs 0.478), while
+    # the hybrid puts it #1 (combined 0.739 vs 0.698 for the calendar doc).
+    assert sources[0].id == "stem-borer", (
+        f"expected stem-borer first, got {[s.id for s in sources]}"
     )
 
 
