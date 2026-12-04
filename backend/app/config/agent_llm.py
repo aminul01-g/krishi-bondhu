@@ -3,10 +3,26 @@ import os
 import logging
 from typing import Any
 
+from pydantic import BaseModel as _PydanticBaseModel
 from pydantic import PrivateAttr
 
 from app.llm import init_llm_provider
-from crewai.llms.base_llm import BaseLLM
+
+try:
+    from crewai.llms.base_llm import BaseLLM
+except ImportError:  # pragma: no cover - pinned crewai 0.28.8 has no crewai.llms
+    # The adapter below was written against CrewAI >= 1.x, but requirements
+    # pin crewai==0.28.8, whose Agent takes any llm object (llm: Any) and
+    # whose package has no crewai.llms module at all. Without this fallback
+    # every agent module fails at import time on the pinned stack.
+    # This minimal stand-in only provides the fields CrewCompatibleLLM
+    # passes to super().__init__(). If the crewai pin is ever raised to
+    # >= 1.x, delete this fallback and use the real import.
+    class BaseLLM(_PydanticBaseModel):  # type: ignore[no-redef]
+        """Stand-in for crewai.llms.base_llm.BaseLLM (CrewAI >= 1.x)."""
+
+        model: str = "fallback"
+        provider: str = "openai"
 
 logger = logging.getLogger(__name__)
 
@@ -327,6 +343,19 @@ class CrewCompatibleLLM(BaseLLM):
 
     def supports_function_calling(self) -> bool:
         return False
+
+    def bind(self, *args: Any, **kwargs: Any):
+        """Return a LangChain Runnable for crewai 0.28.8's executor setup.
+
+        Pinned crewai 0.28.8 builds ``agent_args | prompt | bind | parser``
+        at Agent construction time, so ``bind()`` must return a Runnable.
+        The returned lambda delegates to :meth:`call`, preserving the
+        existing provider logic (including the offline "not configured"
+        message). CrewAI >= 1.x does not use this path.
+        """
+        from langchain_core.runnables import RunnableLambda
+
+        return RunnableLambda(lambda x: self.call(x))
 
     def invoke(self, messages: Any, *args: Any, **kwargs: Any) -> str:
         """LangChain-style invoke (used by sanity checks); returns the text."""
