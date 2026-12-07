@@ -38,9 +38,12 @@ docker compose exec backend python -c "import app.main"   # import smoke test
 
 - Production (Postgres): `alembic upgrade head` (also in backend container CMD).
   `0015_platform_ecosystem` creates platform tables from model metadata and
-  adds the pgvector mirror column + HNSW index.
+  adds the pgvector mirror column + HNSW index; `0017_knowledge_spine` adds KB
+  provenance metadata, document review fields and `farmer_feedback`.
 - SQLite dev: tables bootstrap via `create_all` when `AUTO_CREATE_TABLES`
   allows (existing behaviour in `app/main.py`); Postgres never uses create_all.
+  Existing SQLite files are not altered by `create_all`; delete the dev DB (or
+  run the equivalent ALTERs) after pulling the knowledge-spine migration.
 
 ## Environment variables (platform-relevant additions)
 
@@ -52,6 +55,7 @@ See `.env.example` for the full list. Key platform vars:
 | `CREDENTIAL_ENCRYPTION_KEY` | Fernet key for provider credentials | derived from `SECRET_KEY` (dev only — set explicitly in shared deploys) |
 | `KB_RAG_ENABLED` | Farmer chat uses workspace KB retrieval | `false` (legacy corpus) |
 | `KB_MAX_UPLOAD_MB` | Document upload size cap | `25` |
+| `JOB_LEASE_SECONDS` | Requeue a `running` job after a worker crash | `900` |
 | `DATABASE_URL` / `REDIS_URL` | Postgres/Redis (compose overrides) | SQLite fallback locally |
 | `LLM_PROVIDER`, `GEMINI_API_KEY`, … | Legacy env LLM for farmer fallback path | — |
 
@@ -61,9 +65,10 @@ workspace in the UI (encrypted at rest).
 ## Operational notes
 
 - **Background worker**: the platform DB-poll worker runs inside the backend
-  process (started in `app/main.py` startup). With multiple backend replicas,
-  job claiming currently polls without row locks — run a single backend
-  replica or add `SELECT … FOR UPDATE SKIP LOCKED` claiming before scaling out.
+  process (started in `app/main.py` startup). Claims are atomic (conditional
+  UPDATE) and abandoned jobs are recovered after `JOB_LEASE_SECONDS`. With
+  multiple backend replicas, claiming still polls without row locks — run a
+  single backend replica or add `SELECT … FOR UPDATE SKIP LOCKED` before scaling.
 - **Uploads**: document bytes persist under `UPLOAD_DIR` (compose mounts
   `backend_uploads:/tmp/uploads`). Back this volume up with Postgres.
 - **Trace retention**: call `POST /api/traces/purge` on a schedule (e.g. cron)

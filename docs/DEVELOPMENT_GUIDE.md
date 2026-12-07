@@ -4,14 +4,9 @@
 
 Backend (Python ≥3.11, [uv](https://docs.astral.sh/uv/) recommended):
 
-> **Known pin defect (pre-existing):** the locked `crewai==0.28.8` cannot
-> import this codebase (`app/config/agent_llm.py` targets CrewAI ≥1.x —
-> `crewai.llms.base_llm`). If startup fails with
-> `ModuleNotFoundError: No module named 'crewai.llms'`, upgrade the CrewAI
-> pin in your environment (`uv pip install "crewai>=1.0,<2"` or the pip
-> equivalent) — that is the version the agent code was written against.
-> A deliberate pin bump + lockfile regeneration is tracked in
-> `IMPLEMENTATION_ROADMAP.md`.
+> The dependency set includes the full ML stack (torch/transformers), so the
+> first `uv sync` downloads several GB. For a quick UI-only loop you can run the
+> frontend against an existing backend.
 
 ```bash
 cd backend
@@ -39,6 +34,8 @@ Optional flags:
 
 - `KB_RAG_ENABLED=true` — farmer chat retrieval prefers workspace KBs (+ system KB) over the legacy corpus layer.
 - `KB_MAX_UPLOAD_MB=25` — document upload cap.
+- `JOB_LEASE_SECONDS=900` — after this long a `running` ingestion job is assumed
+  abandoned by a dead worker and requeued (or failed when attempts are exhausted).
 - `CREDENTIAL_ENCRYPTION_KEY=<fernet key>` — explicit credential encryption key
   (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
 
@@ -68,13 +65,35 @@ deterministic Mock adapter. Neither verifies live providers (by design — see
 | `backend/app/services/evaluation_service.py`, `workflow_service.py` | Eval runs; workflow executor |
 | `backend/app/api/endpoints/{workspaces,providers,knowledge,rag,agents,traces,evaluations,workflows}.py` | Studio REST API |
 | `backend/app/core/{crypto,platform_deps}.py` | Credential encryption; workspace tenancy helpers |
-| `backend/app/models/platform_models.py` | All platform tables (+ migration `0015`) |
+| `backend/app/models/platform_models.py` | All platform tables (+ migrations `0015`, `0017`) |
+| `backend/app/api/endpoints/feedback.py` | Farmer feedback capture + curator queue |
+| `frontend/src/components/ui/` | Design system: `Icons.jsx` (stroke icon set) and `index.jsx` primitives (Button, Card, Badge, Field, Tabs, Alert, …) |
+| `frontend/src/styles/fonts.css`, `public/fonts/` | Self-hosted Noto Sans Bengali + Inter (offline-first, no Google Fonts request) |
 | `frontend/src/pages/studio/*`, `components/layout/StudioLayout.jsx`, `services/studioApi.js` | Studio UI (`/studio/*`) |
+
+## Frontend conventions
+
+- **Never use emoji as an icon.** Import a component from `components/ui/Icons.jsx`.
+  Decorative icons are `aria-hidden` by default; pass `title` only when the icon
+  is the sole content of a control without a text label.
+- Use the primitives in `components/ui` instead of re-inventing button/card/input
+  class strings. Design tokens live in `tailwind.config.js` (colors, type scale,
+  radii, shadows, motion).
+- Every interactive control needs an accessible name and a ≥44px touch target
+  for primary actions; `:focus-visible` is styled globally and must not be removed.
+- Bengali-first: the app shell and farmer pages are Bengali; Studio is English.
+  Copy that reaches farmers should avoid technical jargon.
+- The farmer navigation is intentionally five loops (Ask / Today / My Farm /
+  Market / Me). Adding a sixth tab requires a product decision, not a code change.
 
 ## Conventions for changes
 
 - New platform tables: add to `platform_models.py` + a new Alembic migration
-  (keep `0015` immutable once deployed); register imports in `db_models.py`/models `__init__`.
+  (keep deployed migrations immutable); register imports in `db_models.py`/models `__init__`.
+- Knowledge provenance fields (`crop_tags`, `region`, `season`, `source_authority`,
+  `trust_level`) and document `review_status` are part of the knowledge spine:
+  never silently upgrade a trust level and never let a `rejected` document be
+  retrievable by the farmer path.
 - New provider: protocol + preset + MockTransport tests (see AI_PROVIDER_INTEGRATION.md).
 - New workflow node type: handler in `workflow_service.py` + add to
   `SUPPORTED_NODE_TYPES` + a journey test. No handler, no node.

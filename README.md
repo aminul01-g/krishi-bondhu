@@ -16,6 +16,28 @@ KrishiBondhu is an agricultural assistant for farmers in Bangladesh, built as a 
 
 **[Live demo on Hugging Face Spaces](https://huggingface.co/spaces/aminul01-hg/KrishiBondhu)**
 
+## Product direction (independent reassessment)
+
+Krishi Bondhu is a **farmer-first agricultural intelligence platform with a
+knowledge spine**:
+
+- **Farmer surface** (Bengali-first): five loops only — **Ask** (chat / voice /
+  photo, cited), **Today** (weather, irrigation, pest alerts, seasonal tasks),
+  **My Farm** (field hub, plots, diary), **Market**, and **Help** (emergency,
+  DAE offices, expert escalation).
+- **Krishi Studio** (for agronomists, organisations and developers):
+  agricultural **knowledge operations** — knowledge bases tagged by crop,
+  region, season, authority and trust level; document review workflow;
+  retrieval evaluation; traces; and a **farmer feedback queue** that closes
+  the loop from a thumbs-down in the field to a corpus fix.
+- Deferred until the core is excellent: farmer community, marketplace,
+  traceability, sustainability and credit-scoring pages. Their backend
+  endpoints remain but are no longer part of the farmer navigation.
+
+The design system is "Field Almanac": warm paper, field green, turmeric accent,
+self-hosted Noto Sans Bengali + Inter, 24px stroke icons (no emoji as UI icons),
+44px+ touch targets and visible keyboard focus.
+
 ## System Architecture
 
 KrishiBondhu uses **two complementary backend paths**:
@@ -113,6 +135,13 @@ graph TD
 - **Yield Prediction:** Random Forest trained on 800 synthetic, agronomy-grounded rows (formula-generated, seed 42) — no field-measured training data exists. At inference time NDVI is a weather-derived estimate, flagged `ndvi_estimated`, not satellite data. The committed model file is a Git LFS pointer — run `git lfs pull` or retrain with `backend/scripts/train_yield_model.py`.
 - **Offline Mode:** Seamless synchronization for remote areas via IndexedDB queuing.
 - **Bilingual Interface:** Built-in Bengali/English support.
+- **Knowledge spine:** knowledge bases carry crop/region/season/authority/trust
+  metadata; documents have a review workflow (`draft → in_review → published →
+  rejected`, rejected documents are excluded from farmer retrieval); citations
+  shown to farmers carry the owning knowledge base's trust level and authority.
+- **Farmer feedback loop:** thumbs-up/down on an answer with a reason and
+  optional comment, stored with the exact question, answer and cited chunks;
+  studio curators triage the queue in **Studio → Farmer Feedback**.
 
 ## Environment Setup
 
@@ -191,7 +220,12 @@ Honest verification status: provider adapters are contract-tested offline
 Mock adapter; live-provider verification needs your own credentials (see
 [`docs/AI_PROVIDER_INTEGRATION.md`](./docs/AI_PROVIDER_INTEGRATION.md)).
 
-Documentation: [Project Audit](./docs/PROJECT_AUDIT.md) ·
+Documentation: [Product Vision V2](./docs/PRODUCT_VISION_V2.md) ·
+[Target Architecture V2](./docs/TARGET_ARCHITECTURE_V2.md) ·
+[Design System V2](./docs/DESIGN_SYSTEM_V2.md) ·
+[Agricultural Intelligence V2](./docs/AGRICULTURAL_INTELLIGENCE_V2.md) ·
+[Final Reassessment Report](./docs/FINAL_REASSESSMENT_REPORT.md) ·
+[Project Audit](./docs/PROJECT_AUDIT.md) ·
 [System Architecture](./docs/SYSTEM_ARCHITECTURE.md) ·
 [Database Design](./docs/DATABASE_DESIGN.md) ·
 [API Documentation](./docs/API_DOCUMENTATION.md) ·

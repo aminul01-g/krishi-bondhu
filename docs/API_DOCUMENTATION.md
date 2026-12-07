@@ -31,17 +31,30 @@ Provider types: `openai`, `openrouter`, `groq`, `ollama`, `vllm`, `custom`, `ope
 `gemini`, `anthropic`, `huggingface`, `mock` (tests/demo), `local` (embeddings).
 
 ## Knowledge — `/api`
-- `POST/GET /knowledge-bases` — create `{name, description?, tags?, embedding_model_config_id?, chunking_config?}`;
-  chunking `{strategy: fixed|recursive|paragraph|sentence, chunk_size, overlap}`. List supports `?archived=&q=&page=`.
-- `GET/PATCH/DELETE /knowledge-bases/{id}` — detail includes stats (documents/ready/chunks/failed jobs).
+- `POST/GET /knowledge-bases` — create `{name, description?, tags?, embedding_model_config_id?, chunking_config?,
+  crop_tags?, region?, season?, source_authority?, trust_level?}`; chunking
+  `{strategy: fixed|recursive|paragraph|sentence, chunk_size, overlap}`; trust level
+  `community|expert|verified|official` (default community). List supports `?archived=&q=&page=`.
+- `GET/PATCH/DELETE /knowledge-bases/{id}` — detail includes stats (documents/ready/chunks/failed jobs)
+  and agricultural provenance (crop tags, region, season, authority, trust level).
 - `POST /knowledge-bases/{id}/documents/upload` (multipart `file`) → `{document, job}`; 409 on identical content in the KB.
 - `POST /knowledge-bases/{id}/documents/text` `{title, text}` · `POST .../documents/url` `{url, title?}` (SSRF-guarded).
 - `GET /knowledge-bases/{id}/documents?status=&page=` · `GET /documents/{id}` · `GET /documents/{id}/versions`
 - `POST /documents/{id}/replace` (multipart) new version + job · `POST /documents/{id}/reindex` → reembed job · `DELETE /documents/{id}` (chunks+files removed)
+- `PATCH /documents/{id}/review` `{review_status: draft|in_review|published|rejected, review_note?}` (editor) —
+  records reviewer and timestamp; `rejected` documents are excluded from farmer retrieval.
 - `GET /ingestion-jobs?status=&knowledge_base_id=` · `GET /ingestion-jobs/{id}` ·
   `POST /ingestion-jobs/{id}/retry` (failed only) · `POST /ingestion-jobs/{id}/cancel` (pending only)
 
 Supported formats: PDF (pypdf), DOCX, TXT, Markdown, CSV, XLSX, HTML, JSON. Size cap: `KB_MAX_UPLOAD_MB` (default 25).
+
+## Farmer feedback — `/api`
+- `POST /feedback` (farmer, authenticated) `{query, answer?, rating: up|down, reason?:
+  wrong|unsafe|unclear|not_local|helpful|other, comment?, sources?: [{chunk_id, title, score}],
+  conversation_id?}` → `{id, rating, status}`. Stored in the caller's default workspace.
+- `GET /feedback?rating=&status=&page=` (workspace member) → feedback queue with the exact
+  question, answer, reason, comment and cited sources.
+- `PATCH /feedback/{id}` `{status: open|resolved}` (editor) — curator acknowledgement.
 
 ## RAG & playground — `/api`
 - `POST/GET/PATCH/DELETE /rag-configurations[/{id}]` — `{name, knowledge_base_ids, chat_model_config_id?,
