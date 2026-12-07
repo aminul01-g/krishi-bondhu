@@ -154,3 +154,19 @@ python -m pytest --tb=short
 ## Documentation
 
 - [Farmer Guide (Bengali)](./docs/FARMER_GUIDE_BN.md)
+
+## 💧 Irrigation optimizer (innovation mission)
+
+`POST /api/water/advice` now also returns an **optimized_plan**: an exact dynamic
+program over the next 7 days that minimises irrigation water while keeping soil
+depletion at or below the stress threshold (MAD). It accepts an optional
+`rain_forecast` (probability + mm per day), so expected rain reduces pumping instead of
+being ignored. The existing advisory and 7-day schedule are unchanged.
+
+- Core: `backend/app/services/irrigation_optimizer.py` (standard library only)
+- Tests: `backend/tests/test_irrigation_optimizer.py` (19 pure tests)
+- Design, market research and evaluation: [`docs/innovation/`](./docs/innovation/)
+
+The optimizer is a decision aid, not a substitute for local soil testing or extension
+advice; its assumptions are documented in the evaluation report.
+
