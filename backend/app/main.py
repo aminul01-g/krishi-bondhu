@@ -157,7 +157,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "style-src-elem 'self' 'unsafe-inline';"
             "font-src 'self' data:;"
             "connect-src 'self' https://huggingface.co wss://huggingface.co https://*.hf.space wss://*.hf.space https://api.stripe.com https://m.stripe.network;"
-            "img-src 'self' data: blob: https://huggingface.co https://*.stripe.com;"
+            "img-src 'self' data: blob: https://huggingface.co https://*.stripe.com https://*.tile.openstreetmap.org;"
             "media-src 'self' data: blob: https://huggingface.co;"
             "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network;"
             "frame-ancestors 'self' https://huggingface.co;"
