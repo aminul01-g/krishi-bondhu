@@ -47,6 +47,7 @@ decision).
 | O7 | Med | Design | Emoji remain in Soil, Diary, Market, Tips and Emergency pages. | Inconsistent with the design system. | `UX_AUDIT.md` |
 | O8 | Low | i18n | Studio is English-only; Bengali copy in the farmer app is not professionally reviewed. | Limits expert usability in Bengali. | `USER_SEGMENT_ANALYSIS.md` |
 | O9 | Low | Product | Organisation intent still lands on the farmer dashboard; no shared org workspace experience. | The organisation segment is not actually served. | `PRODUCT_PRIORITIZATION.md` |
+| O10 | High | AI path | `/api/market/advice` (and other specialist endpoints) still run through CrewAI with the legacy env LLM. With a workspace model configured but no env key, the farmer receives "LLM provider is not configured" as a 200 answer. | Concrete proof of the triple-stack debt: a configured AI connection does not power the whole farmer app. | `AI_ARCHITECTURE_AUDIT.md`; observed in the uvicorn log during browser testing |
 
 ## Deferred by product decision
 
