@@ -93,6 +93,13 @@ export default function App() {
                 <Route path="water" element={<WaterPage />} />
                 <Route path="planner" element={<PlannerPage />} />
                 <Route path="field" element={<FieldHubPage />} />
+                {/* Deferred pages: keep old bookmarks working instead of
+                    silently dumping users on the landing page. */}
+                <Route path="community" element={<Navigate to="/app/field" replace />} />
+                <Route path="marketplace" element={<Navigate to="/app/market" replace />} />
+                <Route path="traceability" element={<Navigate to="/app/field" replace />} />
+                <Route path="sustainability" element={<Navigate to="/app/field" replace />} />
+                <Route path="finance" element={<Navigate to="/app/diary" replace />} />
                 <Route path="profile" element={<ProfileHubPage />} />
                 <Route path="profile/edit" element={<ProfileEditPage />} />
               </Route>

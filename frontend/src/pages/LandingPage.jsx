@@ -81,8 +81,9 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <LanguageSwitcher compact />
             <button
+              type="button"
               onClick={() => navigate('/onboarding?mode=login')}
-              className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"
+              className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-primary transition-colors hover:text-primary-dark"
             >
               {t('landing.login')}
             </button>

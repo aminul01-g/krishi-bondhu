@@ -193,7 +193,11 @@ export default function OnboardingPage() {
       {/* ── Form panel ── */}
       <main className="flex flex-col min-h-screen md:min-h-0">
         <header className="flex items-center justify-between px-4 py-3 md:justify-end">
-          <button onClick={() => navigate('/')} className="text-primary font-medium text-sm md:hidden">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary md:hidden"
+          >
             ← {t('common.back')}
           </button>
           <LanguageSwitcher compact />
@@ -273,7 +277,7 @@ function PasswordField({ t, value, onChange, showPassword, setShowPassword, auto
         <button
           type="button"
           onClick={() => setShowPassword((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-primary hover:text-primary-dark"
+          className="absolute right-1 top-1/2 flex min-h-11 -translate-y-1/2 items-center px-2 text-xs font-semibold text-primary hover:text-primary-dark"
         >
           {showPassword ? t('onboarding.hide_password') : t('onboarding.show_password')}
         </button>
@@ -311,8 +315,9 @@ function LoginView({ t, username, password, setUsername, setPassword, showPasswo
   return (
     <>
       <div className="text-center mb-8">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-accent
-                        flex items-center justify-center text-3xl shadow-card">🌾</div>
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-white shadow-card">
+          <Sprout size={30} aria-hidden="true" />
+        </div>
         <h1 className="text-2xl font-bold text-primary-dark">{t('onboarding.welcome_back')}</h1>
         <p className="text-text-secondary text-sm mt-1">{t('onboarding.login_subtitle')}</p>
       </div>
@@ -489,7 +494,7 @@ function ModeSwitch({ isLogin, onClick, t }) {
   return (
     <p className="text-center text-sm text-text-secondary mt-6">
       {isLogin ? t('onboarding.no_account') : t('onboarding.has_account')}{' '}
-      <button onClick={onClick} className="text-primary font-semibold hover:underline">
+      <button type="button" onClick={onClick} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary hover:underline">
         {isLogin ? t('onboarding.register') : t('onboarding.login_title')}
       </button>
     </p>

@@ -153,13 +153,15 @@ export function StudioLayout() {
             >
               {workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </select>
-            <nav className="flex flex-wrap gap-1" aria-label="Studio sections">
-              {NAV.flatMap((s) => s.items).slice(0, 8).map((item) => (
+            {/* Horizontally scrollable so every studio section stays reachable
+                on a phone (previously only the first 8 were rendered). */}
+            <nav className="flex gap-1 overflow-x-auto pb-1" aria-label="Studio sections">
+              {NAV.flatMap((s) => s.items).map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  className={({ isActive }) => `rounded-pill px-3 py-1 text-micro font-medium ${isActive ? 'bg-primary text-white' : 'bg-surface text-text-secondary border border-border'}`}
+                  className={({ isActive }) => `shrink-0 rounded-pill px-3 py-1 text-micro font-medium ${isActive ? 'bg-primary text-white' : 'border border-border bg-surface text-text-secondary'}`}
                 >
                   {item.label}
                 </NavLink>
