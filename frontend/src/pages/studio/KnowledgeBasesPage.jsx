@@ -10,7 +10,7 @@ export default function KnowledgeBasesPage() {
   });
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 600, overlap: 150, tags: '' });
+  const [form, setForm] = useState({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 600, overlap: 150, tags: '', cropTags: '', region: '', season: '', authority: '', trustLevel: 'community' });
 
   const guard = async (fn) => {
     setBusy(true); setFormError('');
@@ -25,8 +25,13 @@ export default function KnowledgeBasesPage() {
         tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
         embedding_model_config_id: form.embedding_model_config_id || undefined,
         chunking_config: { strategy: form.strategy, chunk_size: Number(form.chunk_size), overlap: Number(form.overlap) },
+        crop_tags: form.cropTags.split(',').map((t) => t.trim()).filter(Boolean),
+        region: form.region || undefined,
+        season: form.season || undefined,
+        source_authority: form.authority || undefined,
+        trust_level: form.trustLevel,
       });
-      setForm({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 600, overlap: 150, tags: '' });
+      setForm({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 600, overlap: 150, tags: '', cropTags: '', region: '', season: '', authority: '', trustLevel: 'community' });
     });
   };
 
@@ -56,6 +61,23 @@ export default function KnowledgeBasesPage() {
               <Field label="Overlap"><input type="number" min="0" className={inputCls} value={form.overlap} onChange={(e) => setForm({ ...form, overlap: e.target.value })} /></Field>
             </div>
             <Field label="Tags (comma separated)"><input className={inputCls} value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="rice, বীজ" /></Field>
+            <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Agricultural provenance</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Crops"><input className={inputCls} value={form.cropTags} onChange={(e) => setForm({ ...form, cropTags: e.target.value })} placeholder="rice, potato" /></Field>
+                <Field label="Region"><input className={inputCls} value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} placeholder="Rangpur" /></Field>
+                <Field label="Season"><input className={inputCls} value={form.season} onChange={(e) => setForm({ ...form, season: e.target.value })} placeholder="Aman / Rabi" /></Field>
+                <Field label="Authority"><input className={inputCls} value={form.authority} onChange={(e) => setForm({ ...form, authority: e.target.value })} placeholder="DAE, BARI, expert" /></Field>
+              </div>
+              <Field label="Trust level" hint="Shown next to citations in the farmer app. Never upgraded automatically.">
+                <select className={inputCls} value={form.trustLevel} onChange={(e) => setForm({ ...form, trustLevel: e.target.value })}>
+                  <option value="community">community</option>
+                  <option value="expert">expert</option>
+                  <option value="verified">verified</option>
+                  <option value="official">official</option>
+                </select>
+              </Field>
+            </div>
             <button className={btnCls} disabled={busy}>Create</button>
           </form>
         </Card>
@@ -66,6 +88,8 @@ export default function KnowledgeBasesPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Link className="font-semibold text-emerald-700 hover:underline dark:text-emerald-300" to={`/studio/knowledge/${kb.id}`}>{kb.name}</Link>
                 {kb.is_archived && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs dark:bg-slate-700">archived</span>}
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${kb.trust_level === 'official' ? 'bg-emerald-100 text-emerald-800' : kb.trust_level === 'verified' || kb.trust_level === 'expert' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-600'}`}>{kb.trust_level || 'community'}</span>
+                {kb.region && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{kb.region}{kb.season ? ` · ${kb.season}` : ''}</span>}
                 <span className="ml-auto flex gap-2">
                   <button type="button" className={btnGhostCls} onClick={() => guard(() => studioApi.updateKB(kb.id, { is_archived: !kb.is_archived }))}>{kb.is_archived ? 'Restore' : 'Archive'}</button>
                   <button type="button" className={btnDangerCls} onClick={() => { if (window.confirm(`Delete knowledge base "${kb.name}" and all its documents/chunks?`)) guard(() => studioApi.deleteKB(kb.id)); }}>Delete</button>

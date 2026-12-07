@@ -1,40 +1,45 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { getStudioWorkspaceId, setStudioWorkspaceId, studioApi } from '../../services/studioApi';
+import {
+  Activity, BarChart, BookOpen, Bot, Chat, Cpu, FileText, Gauge, Home, Layers,
+  Search, Server, ShieldCheck, Sprout, Workflow,
+} from '../ui/Icons.jsx';
 
 const NAV = [
   { group: 'Workspace', items: [
-    { to: '/studio', label: 'Overview', end: true },
-    { to: '/studio/playground', label: 'AI Playground' },
-    { to: '/studio/conversations', label: 'Conversations' },
+    { to: '/studio', label: 'Overview', icon: Gauge, end: true },
+    { to: '/studio/playground', label: 'Playground', icon: Chat },
+    { to: '/studio/conversations', label: 'Conversations', icon: Bot },
   ]},
-  { group: 'AI Infrastructure', items: [
-    { to: '/studio/providers', label: 'Providers & Credentials' },
-    { to: '/studio/models', label: 'Models' },
-  ]},
-  { group: 'Knowledge', items: [
-    { to: '/studio/knowledge', label: 'Knowledge Bases' },
-    { to: '/studio/knowledge-documents', label: 'Documents & Jobs' },
+  { group: 'Knowledge Operations', items: [
+    { to: '/studio/knowledge', label: 'Knowledge Bases', icon: BookOpen },
+    { to: '/studio/knowledge-documents', label: 'Documents & Jobs', icon: FileText },
+    { to: '/studio/evaluation', label: 'Evaluation', icon: BarChart },
+    { to: '/studio/feedback', label: 'Farmer Feedback', icon: Chat },
   ]},
   { group: 'RAG Engineering', items: [
-    { to: '/studio/rag', label: 'RAG Studio' },
-    { to: '/studio/retrieval', label: 'Retrieval Explorer' },
-    { to: '/studio/evaluation', label: 'Evaluation' },
+    { to: '/studio/rag', label: 'RAG Studio', icon: Layers },
+    { to: '/studio/retrieval', label: 'Retrieval Explorer', icon: Search },
   ]},
-  { group: 'AI Development', items: [
-    { to: '/studio/agents', label: 'AI Agents' },
-    { to: '/studio/workflows', label: 'Workflows' },
+  { group: 'AI Infrastructure', items: [
+    { to: '/studio/providers', label: 'Providers & Credentials', icon: Server },
+    { to: '/studio/models', label: 'Models', icon: Cpu },
+  ]},
+  { group: 'Agents & Automation', items: [
+    { to: '/studio/agents', label: 'AI Agents', icon: Bot },
+    { to: '/studio/workflows', label: 'Workflows', icon: Workflow },
   ]},
   { group: 'Observability', items: [
-    { to: '/studio/traces', label: 'Traces' },
-    { to: '/studio/analytics', label: 'Usage Analytics' },
+    { to: '/studio/traces', label: 'Traces', icon: Activity },
+    { to: '/studio/analytics', label: 'Usage Analytics', icon: BarChart },
   ]},
-  { group: 'Agricultural Intelligence', items: [
-    { to: '/app/chat', label: 'Farmer Assistant' },
-    { to: '/app/dashboard', label: 'Farmer Dashboard' },
+  { group: 'Farmer Product', items: [
+    { to: '/app/chat', label: 'Farmer Assistant', icon: Sprout },
+    { to: '/app/dashboard', label: 'Farmer Dashboard', icon: Home },
   ]},
   { group: 'Settings', items: [
-    { to: '/studio/settings', label: 'Workspace & Security' },
+    { to: '/studio/settings', label: 'Workspace & Security', icon: ShieldCheck },
   ]},
 ];
 
@@ -61,7 +66,6 @@ export function StudioLayout() {
   const switchWorkspace = (id) => {
     setStudioWorkspaceId(id);
     setWorkspaceId(id);
-    // Reload the current studio page against the new workspace.
     navigate(0);
   };
 
@@ -83,37 +87,57 @@ export function StudioLayout() {
   };
 
   const linkCls = ({ isActive }) =>
-    `block rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-emerald-600 font-semibold text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`;
+    `flex items-center gap-2 rounded-btn px-3 py-2 text-caption font-medium transition-colors duration-fast ${
+      isActive
+        ? 'bg-primary text-white shadow-sm'
+        : 'text-text-secondary hover:bg-primary-50 hover:text-primary-dark'
+    }`;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-bg text-text-primary">
       <div className="flex">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:block">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-border bg-surface p-4 md:block">
           <div className="mb-4">
-            <p className="text-base font-bold">Krishi Bondhu <span className="text-emerald-600">Studio</span></p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Multi-provider AI &amp; RAG platform</p>
+            <p className="flex items-center gap-1.5 text-body-lg font-bold">
+              <Sprout size={18} className="text-primary" aria-hidden="true" />
+              Krishi <span className="text-primary">Studio</span>
+            </p>
+            <p className="text-micro text-text-tertiary">Agricultural knowledge operations</p>
           </div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Workspace</label>
+          <label className="mb-1 block text-micro font-semibold uppercase tracking-wide text-text-tertiary" htmlFor="studio-workspace">
+            Workspace
+          </label>
           <select
-            className="mb-2 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
+            id="studio-workspace"
+            className="mb-2 w-full rounded-input border border-border bg-surface px-2 py-2 text-caption"
             value={workspaceId}
             onChange={(e) => switchWorkspace(e.target.value)}
-            aria-label="Active workspace"
           >
             {workspaces.length === 0 && <option value="">My Workspace</option>}
             {workspaces.map((w) => <option key={w.id} value={w.id}>{w.name} ({w.role || 'member'})</option>)}
           </select>
-          <button type="button" onClick={createWorkspace} disabled={creating} className="mb-4 w-full rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:hover:bg-slate-800">
+          <button
+            type="button"
+            onClick={createWorkspace}
+            disabled={creating}
+            className="mb-4 w-full rounded-btn border border-dashed border-border-strong px-3 py-1.5 text-caption font-medium hover:bg-primary-50 disabled:opacity-50"
+          >
             + New workspace
           </button>
-          <nav className="space-y-4">
+          <nav className="space-y-4" aria-label="Studio sections">
             {NAV.map((section) => (
               <div key={section.group}>
-                <p className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{section.group}</p>
+                <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{section.group}</p>
                 <div className="space-y-0.5">
-                  {section.items.map((item) => (
-                    <NavLink key={item.to} to={item.to} end={item.end} className={linkCls}>{item.label}</NavLink>
-                  ))}
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink key={item.to} to={item.to} end={item.end} className={linkCls}>
+                        <Icon size={16} aria-hidden="true" />
+                        {item.label}
+                      </NavLink>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -122,16 +146,23 @@ export function StudioLayout() {
         <main className="min-w-0 flex-1 px-4 py-5 sm:px-6">
           <div className="mb-4 flex flex-wrap items-center gap-2 md:hidden">
             <select
-              className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
+              className="rounded-input border border-border bg-surface px-2 py-2 text-caption"
               value={workspaceId}
               onChange={(e) => switchWorkspace(e.target.value)}
               aria-label="Active workspace"
             >
               {workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </select>
-            <nav className="flex flex-wrap gap-1">
+            <nav className="flex flex-wrap gap-1" aria-label="Studio sections">
               {NAV.flatMap((s) => s.items).slice(0, 8).map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `rounded-full px-3 py-1 text-xs font-medium ${isActive ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-200'}`}>{item.label}</NavLink>
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => `rounded-pill px-3 py-1 text-micro font-medium ${isActive ? 'bg-primary text-white' : 'bg-surface text-text-secondary border border-border'}`}
+                >
+                  {item.label}
+                </NavLink>
               ))}
             </nav>
           </div>

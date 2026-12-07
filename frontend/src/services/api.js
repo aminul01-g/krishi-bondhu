@@ -94,6 +94,9 @@ export const getFarmerProfile = (signal) =>
 export const upsertFarmerProfile = (data) =>
   request('POST', '/api/profile', { body: data });
 
+// --- Feedback (farmer rating of an answer) ---
+export const postFeedback = (payload) => request('POST', '/api/feedback', { body: payload });
+
 // --- Chat ---
 export const postChat = (message, lat, lon, image, signal) => {
   const form = new FormData();

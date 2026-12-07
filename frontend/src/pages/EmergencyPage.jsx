@@ -4,7 +4,6 @@ import { postDamageReport, postHelplineCall, isNetworkError } from '../services/
 import { getFarmerProfile } from '../services/api';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { useEmergencyQueue } from '../hooks/useEmergencyQueue';
-import { useToast } from '../contexts/ToastContext';
 import { queueReport } from '../utils/emergencyDb';
 import { getOfficePhone } from '../data/agriOffices';
 import { Spinner } from '../components/shared/LoadingStates';
@@ -19,7 +18,6 @@ const OFFLINE_QUEUED_MSG =
 export default function EmergencyPage() {
   const { t } = useTranslation();
   const { lat, lon } = useGeolocation();
-  const toast = useToast();
   const { pendingCount, refreshCount } = useEmergencyQueue();
 
   const [step, setStep] = useState('idle');

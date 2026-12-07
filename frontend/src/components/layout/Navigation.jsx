@@ -2,19 +2,22 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { LanguageSwitcher } from '../shared/LanguageSwitcher';
 import { useAuth } from '../../contexts/AuthContext';
-
-const PRIMARY_TABS = [
-  { path: '/app/dashboard', icon: '🏠', labelBn: 'হোম'  },
-  { path: '/app/chat',      icon: '💬', labelBn: 'চ্যাট'  },
-  { path: '/app/field',     icon: '🌾', labelBn: 'মাঠ'    },
-  { path: '/app/market',    icon: '📈', labelBn: 'বাজার'  },
-  { path: '/app/profile',   icon: '👤', labelBn: 'আমি'    },
-];
-
-
+import { Chat, Home, LogOut, Sprout, TrendUp, User } from '../ui/Icons.jsx';
 
 /**
- * Top header bar with app name, language toggle, and profile info.
+ * Primary farmer navigation: exactly five loops of the product.
+ * Ask · Today · My Farm · Market · Me
+ */
+const PRIMARY_TABS = [
+  { path: '/app/dashboard', icon: Home, labelBn: 'আজ' },
+  { path: '/app/chat', icon: Chat, labelBn: 'জিজ্ঞাসা' },
+  { path: '/app/field', icon: Sprout, labelBn: 'আমার খামার' },
+  { path: '/app/market', icon: TrendUp, labelBn: 'বাজার' },
+  { path: '/app/profile', icon: User, labelBn: 'আমি' },
+];
+
+/**
+ * Top header bar: current section, language, studio entry and account.
  */
 export function TopBar() {
   const { t } = useTranslation();
@@ -26,35 +29,39 @@ export function TopBar() {
     const titleMap = {
       dashboard: 'nav.dashboard', chat: 'chat.title', market: 'market.title', diary: 'diary.title',
       tips: 'tips.title', emergency: 'emergency.title', soil: 'nav.soil',
-      water: 'nav.water', finance: 'nav.finance', community: 'nav.community',
-      marketplace: 'nav.marketplace', planner: 'nav.planner',
-      traceability: 'nav.traceability', sustainability: 'nav.sustainability',
-      field: 'nav.field', profile: 'nav.profile',
+      water: 'nav.water', field: 'nav.field', profile: 'nav.profile',
     };
     return t(titleMap[path] || 'app.name');
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-border">
-      <div className="max-w-2xl mx-auto flex items-center justify-between px-4 py-3">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-content items-center justify-between px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-2xl">🌾</span>
-          <h1 className="text-lg font-bold text-primary-dark truncate">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-primary-dark" aria-hidden="true">
+            <Sprout size={18} />
+          </span>
+          <h1 className="truncate text-body-lg font-bold text-primary-dark">
             {getCurrentTitle()}
           </h1>
         </div>
-        <div className="flex items-center gap-2">
-          <NavLink to="/studio" className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary-dark hover:bg-primary/20">AI Studio</NavLink>
+        <div className="flex items-center gap-1.5">
+          <NavLink
+            to="/studio"
+            className="rounded-pill bg-primary-50 px-2.5 py-1 text-micro font-semibold text-primary-dark hover:bg-primary-100"
+          >
+            AI Studio
+          </NavLink>
           <LanguageSwitcher compact />
           {user && (
             <button
+              type="button"
               onClick={logout}
-              className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center
-                         text-sm font-bold text-primary hover:bg-primary/20 transition-all"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-50 text-primary-dark hover:bg-primary-100"
               title={user.username}
-              aria-label="Logout"
+              aria-label={`Log out ${user.username || ''}`.trim()}
             >
-              {user.username?.charAt(0).toUpperCase() || '?'}
+              <LogOut size={16} />
             </button>
           )}
         </div>
@@ -64,33 +71,38 @@ export function TopBar() {
 }
 
 /**
- * Mobile bottom tab navigation bar — exactly 5 primary tabs.
+ * Mobile bottom tab navigation: the five product loops.
  */
 export function BottomTabBar() {
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-sm
-                 border-t border-border"
-      role="navigation"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-surface/95 backdrop-blur-sm"
       aria-label="Main navigation"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="max-w-2xl mx-auto flex items-center justify-around py-1">
-        {PRIMARY_TABS.map((tab) => (
-          <NavLink
-            key={tab.path}
-            to={tab.path}
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 py-2 px-3 rounded-lg transition-all min-w-[52px]
-               ${isActive
-                 ? 'text-primary bg-primary/10'
-                 : 'text-text-secondary hover:text-primary'}`
-            }
-          >
-            <span className="text-xl leading-none">{tab.icon}</span>
-            <span className="text-[10px] font-medium leading-tight">{tab.labelBn}</span>
-          </NavLink>
-        ))}
+      <div className="mx-auto flex max-w-content items-center justify-around py-1">
+        {PRIMARY_TABS.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <NavLink
+              key={tab.path}
+              to={tab.path}
+              className={({ isActive }) =>
+                `flex min-w-[52px] flex-col items-center gap-0.5 rounded-lg px-3 py-2 transition-colors duration-fast
+                 ${isActive ? 'text-primary' : 'text-text-tertiary hover:text-primary'}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className={isActive ? 'rounded-pill bg-primary-100 px-2.5 py-0.5' : 'px-2.5 py-0.5'}>
+                    <Icon size={20} strokeWidth={isActive ? 2.1 : 1.8} />
+                  </span>
+                  <span className="text-[10px] font-semibold leading-tight">{tab.labelBn}</span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );

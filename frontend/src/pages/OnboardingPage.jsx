@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { register, login, upsertFarmerProfile } from '../services/api';
 import { Spinner } from '../components/shared/LoadingStates';
 import { LanguageSwitcher } from '../components/shared/LanguageSwitcher';
+import { Bot, Sprout, Users } from '../components/ui/Icons.jsx';
 import {
   DISTRICTS, COMMON_CROPS, EXPERIENCE_OPTIONS,
   LAND_MIN, LAND_MAX, LAND_STEP, toBengaliNumerals,
@@ -206,9 +207,9 @@ export default function OnboardingPage() {
                 <p className="text-xs text-text-secondary mb-3">{t('onboarding.intent_subtitle')}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { key: 'farmer', icon: '🌾', labelKey: 'onboarding.intent_farmer' },
-                    { key: 'builder', icon: '🤖', labelKey: 'onboarding.intent_builder' },
-                    { key: 'organization', icon: '🏢', labelKey: 'onboarding.intent_org' },
+                    { key: 'farmer', Icon: Sprout, labelKey: 'onboarding.intent_farmer' },
+                    { key: 'builder', Icon: Bot, labelKey: 'onboarding.intent_builder' },
+                    { key: 'organization', Icon: Users, labelKey: 'onboarding.intent_org' },
                   ].map((opt) => (
                     <button
                       key={opt.key}
@@ -218,7 +219,7 @@ export default function OnboardingPage() {
                       onClick={() => setIntent(opt.key)}
                       className={`rounded-xl border-2 px-2 py-3 text-center ${intent === opt.key ? 'border-primary bg-primary/5' : 'border-border bg-surface'}`}
                     >
-                      <span className="block text-xl mb-1" aria-hidden="true">{opt.icon}</span>
+                      <span className="mb-1 flex justify-center text-primary-dark" aria-hidden="true"><opt.Icon size={20} /></span>
                       <span className="block text-xs font-bold text-text-primary">{t(opt.labelKey)}</span>
                     </button>
                   ))}

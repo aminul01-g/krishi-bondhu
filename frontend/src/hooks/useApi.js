@@ -19,6 +19,10 @@ export function useApi(fetchFn, deps = []) {
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message); })
       .finally(() => setLoading(false));
     return () => ctrl.abort();
+    // `deps` is deliberately caller-controlled: callers pass the same array
+    // they would give useEffect. Adding fetchFn here would re-run on every
+    // render for inline fetchers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
   useEffect(() => {

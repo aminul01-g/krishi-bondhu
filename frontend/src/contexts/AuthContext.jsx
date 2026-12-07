@@ -78,4 +78,6 @@ export function AuthProvider({ children }) {
   );
 }
 
+// Contexts intentionally co-locate their provider and hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

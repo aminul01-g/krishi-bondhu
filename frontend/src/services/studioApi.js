@@ -116,7 +116,12 @@ export const studioApi = {
     return studioRequest('POST', `/api/documents/${docId}/replace`, { body: form, isForm: true });
   },
   reindexDocument: (docId) => studioRequest('POST', `/api/documents/${docId}/reindex`),
+  reviewDocument: (docId, review_status, review_note) => studioRequest('PATCH', `/api/documents/${docId}/review`, { body: { review_status, review_note } }),
   deleteDocument: (docId) => studioRequest('DELETE', `/api/documents/${docId}`),
+
+  // Farmer feedback (knowledge loop)
+  listFeedback: (params = '') => studioRequest('GET', `/api/feedback${params}`),
+  resolveFeedback: (id, status = 'resolved') => studioRequest('PATCH', `/api/feedback/${id}`, { body: { status } }),
   listJobs: (kbId) => studioRequest('GET', `/api/ingestion-jobs?page_size=100${kbId ? `&knowledge_base_id=${encodeURIComponent(kbId)}` : ''}`),
   retryJob: (id) => studioRequest('POST', `/api/ingestion-jobs/${id}/retry`),
 

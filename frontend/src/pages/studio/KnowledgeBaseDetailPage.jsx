@@ -46,7 +46,9 @@ export default function KnowledgeBaseDetailPage() {
         <p className="mb-4 text-sm text-slate-500">
           Embedding: {data.kb.embedding_model_id || 'none'} {data.kb.embedding_dim ? `(dim ${data.kb.embedding_dim})` : ''} ·
           Chunking: {data.kb.chunking_config?.strategy || 'recursive'} / size {data.kb.chunking_config?.chunk_size || 1000} / overlap {data.kb.chunking_config?.overlap ?? 150} ·
-          Documents: {data.kb.stats?.documents ?? 0} · Chunks: {data.kb.stats?.chunks ?? 0}
+          Documents: {data.kb.stats?.documents ?? 0} · Chunks: {data.kb.stats?.chunks ?? 0} ·
+          Trust: {data.kb.trust_level || 'community'}{data.kb.source_authority ? ` (${data.kb.source_authority})` : ''} ·
+          Crops: {(data.kb.crop_tags || []).join(', ') || 'none'} · Region: {data.kb.region || '—'} · Season: {data.kb.season || '—'}
         </p>
       )}
       <div className="grid gap-4 xl:grid-cols-3">
@@ -62,6 +64,18 @@ export default function KnowledgeBaseDetailPage() {
                     <p className="text-xs text-slate-500">{d.source_type} · v{d.current_version} · {d.chunk_count ?? 0} chunks{d.error ? ` · ${d.error}` : ''}</p>
                   </div>
                   <StatusBadge status={d.status} />
+                  <select
+                    aria-label={`Review status for ${d.title}`}
+                    className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${d.review_status === 'rejected' ? 'border-red-200 bg-red-50 text-red-700' : d.review_status === 'published' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}
+                    value={d.review_status || 'published'}
+                    disabled={busy}
+                    onChange={(e) => guard(() => studioApi.reviewDocument(d.id, e.target.value))}
+                  >
+                    <option value="draft">draft</option>
+                    <option value="in_review">in review</option>
+                    <option value="published">published</option>
+                    <option value="rejected">rejected</option>
+                  </select>
                   <span className="ml-auto flex flex-wrap gap-1">
                     <button type="button" className={btnGhostCls} onClick={() => guard(() => studioApi.reindexDocument(d.id))}>Re-index</button>
                     <label className={`${btnGhostCls} cursor-pointer`}>Replace<input type="file" className="hidden" disabled={busy} onChange={onReplace(d.id)} /></label>

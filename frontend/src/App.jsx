@@ -18,12 +18,7 @@ const TipsPage = lazy(() => import('./pages/TipsPage'));
 const EmergencyPage = lazy(() => import('./pages/EmergencyPage'));
 const SoilPage = lazy(() => import('./pages/SoilPage'));
 const WaterPage = lazy(() => import('./pages/WaterPage'));
-const FinancePage = lazy(() => import('./pages/FinancePage'));
-const CommunityPage = lazy(() => import('./pages/CommunityPage'));
-const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const PlannerPage = lazy(() => import('./pages/PlannerPage'));
-const TraceabilityPage = lazy(() => import('./pages/TraceabilityPage'));
-const SustainabilityPage = lazy(() => import('./pages/SustainabilityPage'));
 const FieldHubPage = lazy(() => import('./pages/FieldHubPage'));
 const ProfileHubPage = lazy(() => import('./pages/ProfileHubPage'));
 const ProfileEditPage = lazy(() => import('./pages/ProfileEditPage'));
@@ -42,6 +37,7 @@ const ConversationsPage = lazy(() => import('./pages/studio/ConversationsPage'))
 const AgentsPage = lazy(() => import('./pages/studio/AgentsPage'));
 const WorkflowsPage = lazy(() => import('./pages/studio/WorkflowsPage'));
 const EvaluationsPage = lazy(() => import('./pages/studio/EvaluationsPage'));
+const FeedbackPage = lazy(() => import('./pages/studio/FeedbackPage'));
 const TracesPage = lazy(() => import('./pages/studio/TracesPage'));
 const AnalyticsPage = lazy(() => import('./pages/studio/AnalyticsPage'));
 const StudioSettingsPage = lazy(() => import('./pages/studio/SettingsPage'));
@@ -95,12 +91,7 @@ export default function App() {
                 <Route path="emergency" element={<EmergencyPage />} />
                 <Route path="soil" element={<SoilPage />} />
                 <Route path="water" element={<WaterPage />} />
-                <Route path="finance" element={<FinancePage />} />
-                <Route path="community" element={<CommunityPage />} />
-                <Route path="marketplace" element={<MarketplacePage />} />
                 <Route path="planner" element={<PlannerPage />} />
-                <Route path="traceability" element={<TraceabilityPage />} />
-                <Route path="sustainability" element={<SustainabilityPage />} />
                 <Route path="field" element={<FieldHubPage />} />
                 <Route path="profile" element={<ProfileHubPage />} />
                 <Route path="profile/edit" element={<ProfileEditPage />} />
@@ -120,6 +111,7 @@ export default function App() {
                 <Route path="rag" element={<RagStudioPage />} />
                 <Route path="retrieval" element={<RetrievalExplorerPage />} />
                 <Route path="evaluation" element={<EvaluationsPage />} />
+                <Route path="feedback" element={<FeedbackPage />} />
                 <Route path="agents" element={<AgentsPage />} />
                 <Route path="workflows" element={<WorkflowsPage />} />
                 <Route path="traces" element={<TracesPage />} />

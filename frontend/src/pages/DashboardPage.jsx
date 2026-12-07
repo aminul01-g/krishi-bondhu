@@ -2,10 +2,29 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getDashboardSummary, getFarmerProfile } from '../services/api';
 import { getSeasonalAdvisory, SEASONAL_SOURCE_NOTE_BN } from '../utils/seasonalAdvisory';
+import { Badge, Card, SectionHeader, Skeleton } from '../components/ui';
+import {
+  Alert,
+  BookOpen,
+  Camera,
+  ChevronRight,
+  CloudRain,
+  Droplet,
+  Sun,
+  Thermometer,
+  TrendUp,
+  Wind,
+} from '../components/ui/Icons.jsx';
 
 // Fallback to Dhaka if GPS fails
 const DEFAULT_LAT = 23.8103;
 const DEFAULT_LON = 90.4125;
+
+const IRRIGATION_TONES = {
+  red: { badge: 'danger', label: 'পানি প্রয়োজন' },
+  yellow: { badge: 'warning', label: 'মাঝারি প্রয়োজন' },
+  green: { badge: 'success', label: 'পর্যাপ্ত পানি' },
+};
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -20,18 +39,16 @@ export default function DashboardPage() {
     async function loadDashboard() {
       try {
         setLoading(true);
-        // 1. Get user's crops from profile (via the shared api.js service)
         let crops = 'ধান,পাট,আলু';
         try {
           const profileData = await getFarmerProfile(ctrl.signal);
           if (profileData && profileData.crops && profileData.crops.length > 0) {
             crops = profileData.crops.join(',');
           }
-        } catch (err) {
-          // Ignore profile error — fall back to default crops.
+        } catch {
+          // Profile is optional; keep the sensible defaults.
         }
 
-        // 2. Get location
         const position = await new Promise((resolve) => {
           if (!navigator.geolocation) {
             resolve({ coords: { latitude: DEFAULT_LAT, longitude: DEFAULT_LON } });
@@ -40,15 +57,16 @@ export default function DashboardPage() {
           navigator.geolocation.getCurrentPosition(
             (pos) => resolve(pos),
             () => resolve({ coords: { latitude: DEFAULT_LAT, longitude: DEFAULT_LON } }),
-            { timeout: 5000 }
+            { timeout: 5000 },
           );
         });
 
-        // 3. Fetch summary
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
-        const summary = await getDashboardSummary(lat, lon, crops, ctrl.signal);
-        
+        const summary = await getDashboardSummary(
+          position.coords.latitude,
+          position.coords.longitude,
+          crops,
+          ctrl.signal,
+        );
         setData(summary);
       } catch (err) {
         if (err.name !== 'AbortError') {
@@ -65,28 +83,23 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-6 p-4">
-        {/* Skeleton Greeting */}
-        <div className="animate-pulse flex flex-col gap-2">
-          <div className="h-6 w-48 bg-border rounded"></div>
-          <div className="h-4 w-32 bg-border rounded"></div>
+      <div className="flex flex-col gap-5 pt-2" aria-busy="true" aria-label="Loading dashboard">
+        <div className="flex flex-col gap-2 px-1">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-8 w-64" />
         </div>
-        
-        {/* Skeleton Weather */}
-        <div className="animate-pulse h-32 bg-border rounded-xl"></div>
-        
-        {/* Skeleton Market Flash */}
-        <div className="animate-pulse flex gap-4 overflow-x-auto">
-          <div className="h-24 w-32 bg-border rounded-xl shrink-0"></div>
-          <div className="h-24 w-32 bg-border rounded-xl shrink-0"></div>
+        <Skeleton className="h-28 w-full rounded-card" />
+        <Skeleton className="h-36 w-full rounded-card" />
+        <div className="flex gap-3 overflow-hidden">
+          <Skeleton className="h-24 w-32 shrink-0 rounded-card" />
+          <Skeleton className="h-24 w-32 shrink-0 rounded-card" />
+          <Skeleton className="h-24 w-32 shrink-0 rounded-card" />
         </div>
-
-        {/* Skeleton Quick Actions */}
-        <div className="animate-pulse flex justify-between px-2 mt-4">
-          <div className="h-16 w-16 bg-border rounded-full"></div>
-          <div className="h-16 w-16 bg-border rounded-full"></div>
-          <div className="h-16 w-16 bg-border rounded-full"></div>
-          <div className="h-16 w-16 bg-border rounded-full"></div>
+        <div className="grid grid-cols-2 gap-3">
+          <Skeleton className="h-20 rounded-card" />
+          <Skeleton className="h-20 rounded-card" />
+          <Skeleton className="h-20 rounded-card" />
+          <Skeleton className="h-20 rounded-card" />
         </div>
       </div>
     );
@@ -94,9 +107,13 @@ export default function DashboardPage() {
 
   if (error) {
     return (
-      <div className="p-4 text-center">
-        <p className="text-red-500 mb-4">{error}</p>
-        <button onClick={() => window.location.reload()} className="px-4 py-2 bg-primary text-white rounded-lg">
+      <div className="flex flex-col items-center gap-4 px-4 py-16 text-center">
+        <Alert tone="danger" title="ড্যাশবোর্ড লোড হয়নি">{error}</Alert>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-btn bg-primary px-5 py-3 text-body font-semibold text-white"
+        >
           পুনরায় চেষ্টা করুন
         </button>
       </div>
@@ -106,146 +123,155 @@ export default function DashboardPage() {
   if (!data) return null;
 
   const { greeting, weather, irrigation, market_flash, alerts } = data;
+  const visibleAlerts = alerts.filter((a) => !hiddenAlerts.has(a.id)).slice(0, 3);
+  const irrigationTone = IRRIGATION_TONES[irrigation.badge] || IRRIGATION_TONES.green;
+  const advisory = getSeasonalAdvisory();
 
   const dismissAlert = (id) => {
-    setHiddenAlerts(prev => new Set(prev).add(id));
+    setHiddenAlerts((prev) => new Set(prev).add(id));
   };
 
-  const visibleAlerts = alerts.filter(a => !hiddenAlerts.has(a.id)).slice(0, 3);
+  const quickActions = [
+    { icon: Camera, label: 'রোগ নির্ণয়', hint: 'ছবি তুলুন', path: '/app/chat?action=camera', tone: 'bg-primary-100 text-primary-dark' },
+    { icon: Droplet, label: 'সেচ', hint: 'পানি পরামর্শ', path: '/app/water', tone: 'bg-info-light text-info' },
+    { icon: BookOpen, label: 'খরচ লিখুন', hint: 'ডায়েরি', path: '/app/diary', tone: 'bg-warning-light text-warning-dark' },
+    { icon: Alert, label: 'জরুরি', hint: 'দ্রুত সহায়তা', path: '/app/emergency', tone: 'bg-danger-light text-danger' },
+  ];
 
   return (
-    <div className="flex flex-col gap-6 pb-6">
-      {/* SECTION 1: Greeting + Date */}
-      <section className="px-4 mt-2">
-        <h2 className="text-2xl font-bold text-text-primary mb-1">
-          আপনার সকাল শুভ হোক, {greeting.username}!
-        </h2>
-        <p className="text-text-secondary text-sm">
-          আজ {greeting.date_bn}, {greeting.weekday_bn} | {greeting.district}
+    <div className="flex flex-col gap-5 pb-6">
+      {/* Greeting */}
+      <section className="px-1 pt-1">
+        <p className="text-caption text-text-secondary">
+          {greeting.date_bn} · {greeting.weekday_bn} · {greeting.district}
         </p>
+        <h1 className="mt-0.5 text-h1 text-text-primary">
+          শুভ সকাল, {greeting.username}
+        </h1>
       </section>
 
-      {/* SECTION 1.5: Seasonal Advisory (calendar guide, labeled source) */}
-      <section className="px-4">
-        <div className="bg-surface rounded-2xl p-4 shadow-card border border-border">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="font-bold text-text-primary">🌾 {getSeasonalAdvisory().titleBn}</h3>
-            <span className="text-xs font-semibold text-primary bg-primary/10 rounded-full px-2 py-0.5">{getSeasonalAdvisory().seasonBn}</span>
-          </div>
-          <p className="text-sm text-text-secondary">{getSeasonalAdvisory().tipBn}</p>
-          <p className="text-[11px] text-text-secondary mt-2">{SEASONAL_SOURCE_NOTE_BN}</p>
+      {/* Seasonal advisory */}
+      <Card className="p-4">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h2 className="text-h3 text-text-primary">{advisory.titleBn}</h2>
+          <Badge tone="accent">{advisory.seasonBn}</Badge>
         </div>
-      </section>
+        <p className="text-body text-text-secondary">{advisory.tipBn}</p>
+        <p className="mt-2 text-micro text-text-tertiary">{SEASONAL_SOURCE_NOTE_BN}</p>
+      </Card>
 
-      {/* SECTION 2: Weather + Irrigation Alert Card */}
-      <section className="px-4">
-        <div className="bg-surface rounded-2xl p-4 shadow-card border border-border">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-3xl font-bold text-text-primary">{weather.temp_mean}°C</p>
-              <p className="text-sm text-text-secondary">আর্দ্রতা: {weather.humidity}%</p>
+      {/* Weather + irrigation */}
+      <Card className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-display font-extrabold tabular-nums text-text-primary">{weather.temp_mean}°</span>
+              <span className="text-caption text-text-secondary">গড় তাপমাত্রা</span>
             </div>
-            <div className="flex flex-col items-end gap-1">
-              {irrigation.badge === 'red' && <span className="px-3 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">🔴 {irrigation.badge_text_bn}</span>}
-              {irrigation.badge === 'yellow' && <span className="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">🟡 {irrigation.badge_text_bn}</span>}
-              {irrigation.badge === 'green' && <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">🟢 {irrigation.badge_text_bn}</span>}
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-text-secondary">
+              <span className="inline-flex items-center gap-1"><Thermometer size={14} /> {weather.humidity}% আর্দ্রতা</span>
+              {weather.rainfall_mm != null && (
+                <span className="inline-flex items-center gap-1"><CloudRain size={14} /> {weather.rainfall_mm} মিমি</span>
+              )}
+              {weather.wind_speed != null && (
+                <span className="inline-flex items-center gap-1"><Wind size={14} /> {weather.wind_speed} কিমি/ঘণ্টা</span>
+              )}
             </div>
           </div>
-          <div className="bg-bg rounded-xl p-3">
-            <p className="text-sm font-medium text-text-primary">💡 {irrigation.advice_bn}</p>
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent-dark" aria-hidden="true">
+            <Sun size={26} />
           </div>
         </div>
-      </section>
 
-      {/* SECTION 3: Market Flash */}
+        <div className="mt-3 rounded-btn bg-bg p-3">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 text-caption font-semibold text-text-primary">
+              <Droplet size={15} /> সেচের পরামর্শ
+            </span>
+            <Badge tone={irrigationTone.badge}>{irrigation.badge_text_bn}</Badge>
+          </div>
+          <p className="text-body text-text-secondary">{irrigation.advice_bn}</p>
+        </div>
+      </Card>
+
+      {/* Market flash */}
       {market_flash && market_flash.length > 0 && (
-        <section>
-          <div className="px-4 mb-2 flex justify-between items-center">
-            <h3 className="text-sm font-bold text-text-secondary">বাজারের খণ্ডচিত্র</h3>
-            <button onClick={() => navigate('/app/market')} className="text-xs text-primary font-medium hover:underline">
-              বিস্তারিত &rarr;
-            </button>
-          </div>
-          <div className="flex gap-3 overflow-x-auto px-4 pb-2 snap-x scrollbar-hide">
+        <section aria-labelledby="market-flash-heading">
+          <SectionHeader
+            id="market-flash-heading"
+            title="বাজারের খণ্ডচিত্র"
+            action={(
+              <button type="button" onClick={() => navigate('/app/market')} className="inline-flex items-center gap-0.5 text-caption font-semibold text-primary">
+                বিস্তারিত <ChevronRight size={14} />
+              </button>
+            )}
+          />
+          <div className="scrollbar-hide flex snap-x gap-3 overflow-x-auto pb-1">
             {market_flash.map((item, idx) => (
-              <div key={idx} className="shrink-0 w-36 bg-surface rounded-xl p-3 shadow-sm border border-border snap-start flex flex-col justify-between">
-                <p className="text-sm font-semibold text-text-secondary">{item.crop_bn}</p>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-lg font-bold text-text-primary">৳{item.price_bdt_per_kg}</span>
-                  {item.trend === 'up' && <span className="text-green-500 text-lg">↑</span>}
-                  {item.trend === 'down' && <span className="text-red-500 text-lg">↓</span>}
-                  {item.trend === 'flat' && <span className="text-gray-400 text-lg">→</span>}
+              <Card key={idx} className="flex w-36 shrink-0 snap-start flex-col justify-between p-3">
+                <p className="text-caption font-semibold text-text-secondary">{item.crop_bn}</p>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className="text-body-lg font-bold tabular-nums text-text-primary">৳{item.price_bdt_per_kg}</span>
+                  <span className={item.trend === 'up' ? 'text-success' : item.trend === 'down' ? 'text-danger' : 'text-text-tertiary'} aria-hidden="true">
+                    <TrendUp size={15} className={item.trend === 'down' ? 'rotate-180' : item.trend === 'flat' ? 'rotate-45' : ''} />
+                  </span>
                 </div>
-                {item.simulated && (
-                  <span className="mt-1 text-[10px] text-amber-600">সিমুলেটেড দাম</span>
-                )}
-              </div>
+                {item.simulated && <span className="mt-1 text-micro text-warning">সিমুলেটেড দাম</span>}
+              </Card>
             ))}
           </div>
         </section>
       )}
 
-      {/* SECTION 4: Active Alerts */}
-      <section className="px-4">
-        <h3 className="text-sm font-bold text-text-secondary mb-3">আজকের সতর্কতা</h3>
-        <div className="flex flex-col gap-3">
+      {/* Alerts */}
+      <section aria-labelledby="alerts-heading">
+        <SectionHeader id="alerts-heading" title="আজকের সতর্কতা" />
+        <div className="flex flex-col gap-2">
           {visibleAlerts.length === 0 ? (
-            <div className="bg-green-50 text-green-700 p-4 rounded-xl text-center text-sm font-medium border border-green-100">
-              আজ কোনো সতর্কতা নেই ✅
+            <div className="rounded-card border border-success/20 bg-success-light px-4 py-3 text-center text-caption font-medium text-success-dark">
+              আজ কোনো সতর্কতা নেই
             </div>
           ) : (
-            visibleAlerts.map(alert => (
-              <div 
-                key={alert.id}
-                className={`relative bg-surface rounded-xl p-4 shadow-sm border-l-4 pr-10
-                  ${alert.type === 'pest' ? 'border-l-red-500 bg-red-50/30' : 'border-l-yellow-500 bg-yellow-50/30'}
-                `}
-              >
-                <p className="text-sm text-text-primary leading-snug">{alert.text_bn}</p>
-                <button 
+            visibleAlerts.map((alert) => (
+              <Card key={alert.id} className={`relative border-l-4 p-3.5 pr-10 ${alert.type === 'pest' ? 'border-l-danger' : 'border-l-warning'}`}>
+                <p className="text-body leading-snug text-text-primary">{alert.text_bn}</p>
+                <button
+                  type="button"
                   onClick={() => dismissAlert(alert.id)}
-                  className="absolute top-2 right-2 w-8 h-8 flex items-center justify-center text-text-secondary hover:bg-black/5 rounded-full"
-                  aria-label="Dismiss alert"
+                  className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full text-text-tertiary hover:bg-primary-50"
+                  aria-label="সতর্কতা বন্ধ করুন"
                 >
-                  ✕
+                  ×
                 </button>
-              </div>
+              </Card>
             ))
           )}
         </div>
       </section>
 
-      {/* SECTION 5: Quick Actions Row */}
-      <section className="px-4 mt-2">
-        <h3 className="text-sm font-bold text-text-secondary mb-4">জরুরি কাজ</h3>
-        <div className="flex justify-between px-2">
-          <button onClick={() => navigate('/app/chat?action=camera')} className="flex flex-col items-center gap-2 group">
-            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-2xl group-active:scale-95 transition-transform border border-primary/20">
-              📷
-            </div>
-            <span className="text-xs font-semibold text-text-secondary">রোগ নির্ণয়</span>
-          </button>
-          
-          <button onClick={() => navigate('/app/water')} className="flex flex-col items-center gap-2 group">
-            <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center text-2xl group-active:scale-95 transition-transform border border-blue-200">
-              💧
-            </div>
-            <span className="text-xs font-semibold text-text-secondary">সেচ</span>
-          </button>
-
-          <button onClick={() => navigate('/app/diary')} className="flex flex-col items-center gap-2 group">
-            <div className="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center text-2xl group-active:scale-95 transition-transform border border-orange-200">
-              📒
-            </div>
-            <span className="text-xs font-semibold text-text-secondary">খরচ লিখুন</span>
-          </button>
-
-          <button onClick={() => navigate('/app/emergency')} className="flex flex-col items-center gap-2 group">
-            <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center text-2xl group-active:scale-95 transition-transform border border-red-200">
-              🚨
-            </div>
-            <span className="text-xs font-semibold text-text-secondary">জরুরি</span>
-          </button>
+      {/* Quick actions */}
+      <section aria-labelledby="actions-heading">
+        <SectionHeader id="actions-heading" title="জরুরি কাজ" />
+        <div className="grid grid-cols-2 gap-3">
+          {quickActions.map((action) => {
+            const Icon = action.icon;
+            return (
+              <button
+                key={action.path}
+                type="button"
+                onClick={() => navigate(action.path)}
+                className="flex min-h-[76px] items-center gap-3 rounded-card border border-border bg-surface p-3 text-left shadow-card transition-transform duration-fast active:scale-[0.98]"
+              >
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${action.tone}`} aria-hidden="true">
+                  <Icon size={22} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-body font-semibold text-text-primary">{action.label}</span>
+                  <span className="block truncate text-micro text-text-tertiary">{action.hint}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>

@@ -1,20 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { LanguageSwitcher } from '../components/shared/LanguageSwitcher';
+import { Camera, Chat, CheckCircle, CloudRain, Mic, Notebook, Phone, ShieldCheck, Sparkles, Sprout, TrendUp } from '../components/ui/Icons.jsx';
 
 const FEATURES = [
-  { icon: '🗨️', key: 'feature_chat' },
-  { icon: '📊', key: 'feature_market' },
-  { icon: '🔬', key: 'feature_disease' },
-  { icon: '🎙️', key: 'feature_voice' },
-  { icon: '📒', key: 'feature_diary' },
-  { icon: '⛈️', key: 'feature_weather' },
+  { icon: Chat, key: 'feature_chat' },
+  { icon: TrendUp, key: 'feature_market' },
+  { icon: Camera, key: 'feature_disease' },
+  { icon: Mic, key: 'feature_voice' },
+  { icon: Notebook, key: 'feature_diary' },
+  { icon: CloudRain, key: 'feature_weather' },
 ];
 
 const STEPS = [
-  { num: '১', icon: '❓', key: 'how_step1' },
-  { num: '২', icon: '🤖', key: 'how_step2' },
-  { num: '৩', icon: '✅', key: 'how_step3' },
+  { num: '১', icon: Chat, key: 'how_step1' },
+  { num: '২', icon: Sprout, key: 'how_step2' },
+  { num: '৩', icon: CheckCircle, key: 'how_step3' },
 ];
 
 /* A lightweight, brand-colored farm scene — no image asset needed, so it stays
@@ -72,7 +73,9 @@ export default function LandingPage() {
       <header className="sticky top-0 z-30 backdrop-blur bg-bg/80 border-b border-border/60">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
-            <span className="text-2xl">🌾</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-primary-dark" aria-hidden="true">
+              <Sprout size={18} />
+            </span>
             <span className="text-lg font-bold text-primary-dark">{t('app.name')}</span>
           </div>
           <div className="flex items-center gap-3">
@@ -91,7 +94,9 @@ export default function LandingPage() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-16 md:pb-20
                           grid md:grid-cols-2 gap-10 md:gap-8 items-center">
         <div className="text-center md:text-left animate-fade-up">
-          <span className="badge-success mb-4 animate-fade-in">✨ {t('landing.badge')}</span>
+          <span className="badge-success mb-4 inline-flex animate-fade-in items-center gap-1.5">
+            <Sparkles size={14} aria-hidden="true" /> {t('landing.badge')}
+          </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-primary-dark leading-[1.1] mt-4 mb-4">
             {t('landing.hero_title')}
           </h1>
@@ -113,7 +118,9 @@ export default function LandingPage() {
               {t('landing.hero_secondary_cta')}
             </button>
           </div>
-          <p className="text-xs text-text-secondary mt-5">🔒 {t('landing.trusted_by')}</p>
+          <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <ShieldCheck size={14} aria-hidden="true" /> {t('landing.trusted_by')}
+          </p>
         </div>
 
         <div className="animate-fade-up delay-2">
@@ -144,8 +151,8 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f) => (
             <div key={f.key} className="feature-card">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl mb-3">
-                {f.icon}
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-100 text-primary-dark" aria-hidden="true">
+                <f.icon size={24} />
               </div>
               <h3 className="text-base font-semibold text-text-primary mb-1">{t(`landing.${f.key}`)}</h3>
               <p className="text-sm text-text-secondary leading-relaxed">{t(`landing.${f.key}_desc`)}</p>
@@ -163,9 +170,8 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-3 gap-8 md:gap-6">
             {STEPS.map((s, i) => (
               <div key={s.key} className="relative text-center md:px-4">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-primary to-primary-light
-                                text-white flex items-center justify-center text-2xl font-bold shadow-card mb-4">
-                  {s.icon}
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-white shadow-card" aria-hidden="true">
+                  <s.icon size={26} />
                 </div>
                 <div className="text-xs font-bold text-accent mb-1">{s.num}</div>
                 <h3 className="font-semibold text-text-primary mb-1">{t(`landing.${s.key}`)}</h3>
@@ -202,15 +208,15 @@ export default function LandingPage() {
       <footer className="bg-primary-dark text-white/80 px-4 sm:px-6 py-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-              <span className="text-xl">🌾</span>
+            <div className="mb-1 flex items-center justify-center gap-2 sm:justify-start">
+              <Sprout size={18} aria-hidden="true" />
               <span className="font-bold text-white">{t('app.name')}</span>
             </div>
             <p className="text-white/50 text-xs">{t('landing.footer_tagline')}</p>
           </div>
           <div className="text-center sm:text-right text-sm">
             <a href="tel:16123" className="inline-flex items-center gap-2 font-semibold text-white hover:text-accent-light">
-              📞 {t('landing.footer_helpline')}: 16123
+              <Phone size={16} aria-hidden="true" /> {t('landing.footer_helpline')}: 16123
             </a>
             <p className="text-white/40 text-xs mt-2">© 2026 KrishiBondhu. {t('landing.footer_rights')}</p>
           </div>

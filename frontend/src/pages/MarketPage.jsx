@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 import { getMarketAdvice, getMarketHistory } from '../services/api';
 import { useGeolocation } from '../hooks/useGeolocation';
-import { Spinner, EmptyState } from '../components/shared/LoadingStates';
+import { EmptyState } from '../components/shared/LoadingStates';
 
 const CROPS = ['ধান', 'গম', 'ভুট্টা', 'আলু', 'পেঁয়াজ', 'রসুন', 'মরিচ', 'টমেটো', 'বেগুন', 'পাট'];
 
