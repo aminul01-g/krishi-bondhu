@@ -38,6 +38,39 @@ The design system is "Field Almanac": warm paper, field green, turmeric accent,
 self-hosted Noto Sans Bengali + Inter, 24px stroke icons (no emoji as UI icons),
 44px+ touch targets and visible keyboard focus.
 
+### The knowledge spine
+
+```mermaid
+graph LR
+    subgraph Farmer [Farmer surface - Bengali]
+        Ask[Ask<br/>voice / text / photo]
+        Answer[Answer + citations<br/>+ confidence + trust]
+        Rate[Thumbs up / down<br/>+ reason + comment]
+    end
+    subgraph Intelligence [Intelligence layer]
+        Orch[IntelligenceOrchestrator]
+        Tools[Domain tools<br/>weather / water / market / yield]
+        Ret[Hybrid retrieval<br/>BM25 + dense + RRF]
+    end
+    subgraph Knowledge [Krishi Studio - knowledge operations]
+        KB[Knowledge bases<br/>crop / region / season /<br/>authority / trust level]
+        Docs[Documents<br/>draft -> in_review -><br/>published / rejected]
+        Review[Review queue<br/>farmer feedback]
+        Eval[Retrieval evaluation]
+    end
+    Ask --> Orch
+    Orch --> Ret
+    Orch --> Tools
+    Ret --> KB
+    KB --> Docs
+    Orch --> Answer
+    Answer --> Rate
+    Rate --> Review
+    Review --> Docs
+    Docs --> Eval
+    Eval --> KB
+```
+
 ## System Architecture
 
 KrishiBondhu uses **two complementary backend paths**:
