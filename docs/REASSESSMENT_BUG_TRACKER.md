@@ -33,6 +33,7 @@ decision).
 | 19 | Low | UX | Feedback buttons appeared on the welcome message (not an answer to a question). | Browser inspection of `/app/chat` | Only shown when the preceding message is from the farmer. | `f09ea6d` |
 | 20 | Med | A11y | Header/onboarding controls under 44px (language switch 61×24, login link 71×20, back, show-password). | 320px browser probe | `min-h-11` hit areas; verified no remaining small targets at 320px. | `f1640ff` |
 | 21 | Med | A11y | Primary button hover was white on `#40916C` = 3.83:1, below WCAG AA. | `DESIGN_SYSTEM_V2.md` contrast calculation | Hover is now green-700 (`#245741`), passing. | `24aefad` |
+| 22 | High | AI path | `/api/market/advice` ran a CrewAI crew bound to the legacy env LLM: a farmer with a configured AI connection received "LLM provider is not configured" as a 200 answer. | Uvicorn log during browser testing | Routed through `IntelligenceOrchestrator` (workspace model, real tools, safety guard). Verified via the real API: the Mock workspace model now answers while price data still returns (26.7, flat). | working tree |
 
 ## Open (documented, not addressed here)
 
@@ -47,7 +48,7 @@ decision).
 | O7 | Med | Design | Emoji remain in Soil, Diary, Market, Tips and Emergency pages. | Inconsistent with the design system. | `UX_AUDIT.md` |
 | O8 | Low | i18n | Studio is English-only; Bengali copy in the farmer app is not professionally reviewed. | Limits expert usability in Bengali. | `USER_SEGMENT_ANALYSIS.md` |
 | O9 | Low | Product | Organisation intent still lands on the farmer dashboard; no shared org workspace experience. | The organisation segment is not actually served. | `PRODUCT_PRIORITIZATION.md` |
-| O10 | High | AI path | `/api/market/advice` (and other specialist endpoints) still run through CrewAI with the legacy env LLM. With a workspace model configured but no env key, the farmer receives "LLM provider is not configured" as a 200 answer. | Concrete proof of the triple-stack debt: a configured AI connection does not power the whole farmer app. | `AI_ARCHITECTURE_AUDIT.md`; observed in the uvicorn log during browser testing |
+| O10 | Med | AI path | Other specialist endpoints (soil, emergency, planner, recommendations, community) still run through CrewAI with the legacy env LLM. | Remaining proof of the triple-stack debt; each must be migrated like market advice was. | `AI_ARCHITECTURE_AUDIT.md` |
 
 ## Deferred by product decision
 
