@@ -181,10 +181,18 @@ class WeatherService:
 
     @staticmethod
     def _get_climate_fallback() -> Dict[str, Any]:
-        """Return Bangladesh monthly climate normals for the current month."""
-        month = datetime.now().month
+        """Return Bangladesh climate normals for the current month.
+
+        The table stores **monthly** rainfall totals, but every consumer treats
+        ``rainfall_mm`` as a daily value (the soil-water balance subtracts it
+        from daily ET). Convert to a daily average here, at the source.
+        """
+        now = datetime.now()
+        month = now.month
         data = BANGLADESH_CLIMATE_AVERAGES.get(month, BANGLADESH_CLIMATE_AVERAGES[6])
-        return {**data, "source": "climate_average"}
+        days_in_month = calendar.monthrange(now.year, month)[1]
+        daily_rainfall = round(data["rainfall_mm"] / days_in_month, 2)
+        return {**data, "rainfall_mm": daily_rainfall, "source": "climate_average"}
 
     # ------------------------------------------------------------------
     # Hargreaves-Samani ET₀

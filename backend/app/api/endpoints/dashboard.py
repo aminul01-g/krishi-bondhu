@@ -118,17 +118,17 @@ async def get_dashboard_summary(
         for crop in crop_list:
             prices_data = await market_service.get_current_prices(crop, lat, lon)
             if prices_data and "current_prices" in prices_data and prices_data["current_prices"]:
-                # Just take the first mandi's price as representative
+                # Take the first mandi's price as representative.
                 price = prices_data["current_prices"][0]["price_bdt_per_kg"]
-                
-                # Simulate trend (in real app, compare with yesterday)
-                import random
-                trend_val = random.choice(["up", "down", "flat"])
-                
+
+                # No invented trend: this endpoint has no historical
+                # comparison, so trend stays unknown rather than random.
                 market_flash.append({
                     "crop_bn": crop,
                     "price_bdt_per_kg": price,
-                    "trend": trend_val
+                    "trend": None,
+                    "simulated": bool(prices_data.get("simulated", True)),
+                    "source": prices_data.get("source"),
                 })
 
         # 6. Alerts

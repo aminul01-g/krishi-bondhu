@@ -84,12 +84,17 @@ async def get_market_advice(
         try:
             prices_data = await market_service.get_current_prices(crop, lat, lon)
             prediction = await market_service.predict_price_trend(crop, session)
-            await market_service.save_prices_to_db(session, {
-                "crop": crop,
-                "current_prices": prices_data.get("current_prices", []),
-                "prediction_7day": prediction.get("predicted_7day"),
-                "trend": prediction.get("trend")
-            })
+            # Only real observations belong in the history table. Persisting
+            # simulated prices laundered them into "real mandi data" later.
+            if prices_data.get("simulated", True):
+                logger.info("Skipping persistence of simulated market prices for %s", crop)
+            else:
+                await market_service.save_prices_to_db(session, {
+                    "crop": crop,
+                    "current_prices": prices_data.get("current_prices", []),
+                    "prediction_7day": prediction.get("predicted_7day"),
+                    "trend": prediction.get("trend")
+                })
         except Exception as e:
             logger.warning(f"Failed to persist market prices (db/redis error): {e}")
 

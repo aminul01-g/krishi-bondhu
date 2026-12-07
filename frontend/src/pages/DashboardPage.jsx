@@ -164,6 +164,9 @@ export default function DashboardPage() {
                   {item.trend === 'down' && <span className="text-red-500 text-lg">↓</span>}
                   {item.trend === 'flat' && <span className="text-gray-400 text-lg">→</span>}
                 </div>
+                {item.simulated && (
+                  <span className="mt-1 text-[10px] text-amber-600">সিমুলেটেড দাম</span>
+                )}
               </div>
             ))}
           </div>

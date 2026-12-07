@@ -5,6 +5,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.ext.asyncio import AsyncSession
 import os
+import re
 import uuid
 import asyncio
 import traceback
@@ -742,6 +743,8 @@ async def upload_image(
     db: AsyncSession = Depends(get_db)
 ):
     from app.services.audio import detect_language_from_text
+    from app.services.vision_service import VisionService
+    from app.services.agricultural_safety import guard_advice, mark_uncertain_diagnosis
     image_path = await save_image_local(image)
     detected_language = detect_language_from_text(question) if question else "en"
 
@@ -760,6 +763,11 @@ async def upload_image(
         from app.agents.disease_analyst import disease_analyst
         from app.intelligence.farmer_context import FarmerContextAssembler
 
+        # The agent is text-only: run the actual vision models first and give
+        # the agent their findings as text. Previously it was handed only a
+        # file path and pretended to have seen the image.
+        vision_text = await asyncio.to_thread(VisionService().analyze_image, image_path, "disease")
+
         # Enrich the vision prompt with the farmer's real context.
         try:
             fctx = await FarmerContextAssembler.assemble(
@@ -772,9 +780,12 @@ async def upload_image(
 
         vision_task = Task(
             description=(
-                f"{ctx_note}Analyze the soil/crop image at {image_path} and answer: {question}"
+                f"{ctx_note}Computer-vision analysis of the farmer's image:\n{vision_text}\n\n"
+                f"Question: {question}\n"
+                "Explain the likely problem in simple words, say how confident you are, "
+                "and give safe next steps. Never claim certainty."
             ),
-            expected_output="A technical diagnostic report with treatment recommendations.",
+            expected_output="A farmer-friendly diagnostic explanation with uncertainty and safe next steps.",
             agent=disease_analyst
         )
 
@@ -783,6 +794,12 @@ async def upload_image(
 
         result = await asyncio.to_thread(crew.kickoff, inputs=initial_state)
         reply_text = str(result)
+        # Safety layer: explicit uncertainty + handling notes for any
+        # chemical treatment advice, regardless of what the model wrote.
+        reply_text = guard_advice(
+            mark_uncertain_diagnosis(reply_text, initial_state["language"]),
+            initial_state["language"],
+        )
 
         user_db_id = current_user.id
         saved_conv_id = await save_conversation_to_db(
@@ -815,6 +832,7 @@ async def upload_image(
         return JSONResponse({
             "transcript": question,
             "reply_text": reply_text,
+            "vision_findings": vision_text,
             "tts_path": tts_path,
             "user_id": current_user.external_id,
             "gps": initial_state["gps"]
@@ -987,6 +1005,12 @@ async def get_tts(path: str):
     # symlink / ".." tricks in the filename itself).
     filename = os.path.basename(unquote(path))
     if not filename:
+        return Response(status_code=204)
+    # Only serve TTS artifacts (32-hex-char mp3 names produced by tts.py).
+    # The upload directory also holds farmer images/audio; those must not be
+    # downloadable through this unauthenticated endpoint.
+    if not re.fullmatch(r"[0-9a-f]{32}\.mp3", filename):
+        logger.warning("Rejected non-TTS path request", requested=path)
         return Response(status_code=204)
 
     upload_root = os.path.realpath(UPLOAD_DIR)

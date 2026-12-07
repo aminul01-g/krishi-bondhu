@@ -21,6 +21,7 @@ from app.intelligence.intent import classify_intent
 from app.intelligence.retrieval import get_retrieval_layer
 from app.intelligence.schemas import FarmerContext, IntelligenceResult, Source, ToolTrace
 from app.intelligence.tools import run_tool
+from app.services.agricultural_safety import guard_advice
 
 logger = logging.getLogger("IntelligenceOrchestrator")
 
@@ -72,6 +73,9 @@ class IntelligenceOrchestrator:
         # 4. Synthesize
         prompt = self._build_prompt(message, ctx, sources, evidence, history, language)
         answer = self._synthesize(prompt, language)
+        # Deterministic safety layer: chemical advice always carries handling
+        # and verification notes, whatever the model produced.
+        answer = guard_advice(answer, language)
 
         # 5. Confidence + provenance
         confidence = self._confidence(ctx, traces, simulated)

@@ -40,13 +40,23 @@ async def get_farm_memory(
         )
         facts = result.scalars().all()
         
+        def _fact_category(key: str) -> str:
+            k = (key or "").lower()
+            if k in {"crop", "crop_type", "main_crop"}:
+                return "Crop"
+            if "soil" in k:
+                return "Soil"
+            if "plant" in k or "sow" in k or "date" in k:
+                return "Calendar"
+            return "General"
+
         structured_facts = [
             {
                 "key": f.fact_key,
                 "value": f.fact_value,
-                "category": f.category,
+                "category": _fact_category(f.fact_key),
                 "confidence": f.confidence,
-                "updated_at": f.updated_at.isoformat() if f.updated_at else None
+                "updated_at": f.last_updated.isoformat() if f.last_updated else None
             }
             for f in facts
         ]
@@ -60,7 +70,9 @@ async def get_farm_memory(
         p_date = None
         if p_date_str:
             try:
-                p_date = datetime.fromisoformat(p_date_str)
+                parsed = datetime.fromisoformat(p_date_str)
+                # agronomy expects a date, not a datetime
+                p_date = parsed.date() if hasattr(parsed, "date") else parsed
             except (ValueError, TypeError):
                 # Unparseable planting date from stored facts — leave p_date None.
                 logger.debug("Could not parse planting_date fact", value=p_date_str)
