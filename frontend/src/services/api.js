@@ -72,8 +72,11 @@ async function request(method, path, { body, isForm = false, signal } = {}) {
 }
 
 // --- Auth ---
-export const register = (username, password) =>
-  request('POST', `/api/auth/register`, { body: { username, password } });
+export const register = (username, password, intent) =>
+  request('POST', `/api/auth/register`, { body: intent ? { username, password, intent } : { username, password } });
+
+export const setUserIntent = (intent) =>
+  request('PATCH', `/api/auth/me/intent`, { body: { intent } });
 
 export const login = (username, password) => {
   const form = new URLSearchParams();

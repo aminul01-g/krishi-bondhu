@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import re
 
-DEFAULT_CHUNK_SIZE = 1000
+# Evidence (rag_baseline_r2): 1000-char chunks span multiple topics and
+# halved retrieval hit-rate vs 400 on multi-section documents; 600 balances
+# context completeness against topic bleed.
+DEFAULT_CHUNK_SIZE = 600
 DEFAULT_OVERLAP = 150
 STRATEGIES = ("fixed", "recursive", "paragraph", "sentence")
 

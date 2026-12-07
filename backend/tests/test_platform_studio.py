@@ -404,6 +404,35 @@ def test_unit_chunking_bm25_and_metrics():
 
 
 @pytest.mark.asyncio
+async def test_register_intent_stored_in_db(studio, db_session):
+    client, holder, u1, u2 = studio
+    import uuid as _uuid
+
+    username = f"intent_db_{_uuid.uuid4().hex[:8]}"
+    r = client.post("/api/auth/register", json={"username": username, "password": "password-123", "intent": "farmer"})
+    assert r.status_code == 201, r.text
+    row = (await db_session.execute(select(User).where(User.username == username))).scalars().one()
+    assert row.intent == "farmer"
+
+    r = client.post("/api/auth/register", json={"username": username + "x", "password": "password-123", "intent": "wizard"})
+    assert r.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_patch_me_intent(studio, db_session):
+    client, holder, u1, u2 = studio
+    r = client.patch("/api/auth/me/intent", json={"intent": "builder"})
+    assert r.status_code == 200 and r.json()["intent"] == "builder", r.text
+    r = client.patch("/api/auth/me/intent", json={"intent": "nope"})
+    assert r.status_code == 400
+    # /me reflects the stored intent (override returns transient user; DB row is authoritative)
+    row = (await db_session.execute(select(User).where(User.id == holder["user_id"]))).scalars().one()
+    # NOTE: the PATCH endpoint selects by current_user.id; the studio override
+    # builds a transient User with that id, so the DB row must have been updated.
+    assert row.intent == "builder"
+
+
+@pytest.mark.asyncio
 async def test_url_fetch_ssrf_guards():
     from app.rag.url_fetch import UrlFetchError, fetch_url
 

@@ -80,7 +80,7 @@ def _validate_chunking(cfg: dict | None) -> dict:
     if strategy not in CHUNK_STRATEGIES:
         raise HTTPException(status_code=400, detail=f"Unknown chunking strategy '{strategy}'. Supported: {', '.join(CHUNK_STRATEGIES)}")
     cfg.setdefault("strategy", "recursive")
-    cfg.setdefault("chunk_size", 1000)
+    cfg.setdefault("chunk_size", 600)
     cfg.setdefault("overlap", 150)
     try:
         cfg["chunk_size"] = max(50, min(int(cfg["chunk_size"]), 20000))

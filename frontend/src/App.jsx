@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './components/layout/AppLayout';
@@ -27,6 +27,7 @@ const SustainabilityPage = lazy(() => import('./pages/SustainabilityPage'));
 const FieldHubPage = lazy(() => import('./pages/FieldHubPage'));
 const ProfileHubPage = lazy(() => import('./pages/ProfileHubPage'));
 const ProfileEditPage = lazy(() => import('./pages/ProfileEditPage'));
+const IntentForkPage = lazy(() => import('./pages/IntentForkPage'));
 // Studio (multi-provider AI/RAG platform) — additive routes under /studio
 const StudioOverviewPage = lazy(() => import('./pages/studio/OverviewPage'));
 const ProvidersPage = lazy(() => import('./pages/studio/ProvidersPage'));
@@ -49,9 +50,14 @@ const StudioSettingsPage = lazy(() => import('./pages/studio/SettingsPage'));
  * Protected route wrapper — redirects to onboarding if not authenticated.
  */
 function ProtectedRoute({ children }) {
-  const { token, loading } = useAuth();
+  const { token, loading, user } = useAuth();
+  const location = useLocation();
   if (loading) return <LoadingScreen />;
   if (!token) return <Navigate to="/onboarding" replace />;
+  // Intent fork: signed-in users without an intent choose once (farmer/builder/org).
+  if (user && !user.intent && !location.pathname.startsWith('/onboarding/intent')) {
+    return <Navigate to="/onboarding/intent" replace />;
+  }
   return children;
 }
 
@@ -59,9 +65,9 @@ function ProtectedRoute({ children }) {
  * Public route wrapper — redirects to app if already authenticated.
  */
 function PublicRoute({ children }) {
-  const { token, loading } = useAuth();
+  const { token, loading, user } = useAuth();
   if (loading) return <LoadingScreen />;
-  if (token) return <Navigate to="/app/dashboard" replace />;
+  if (token) return <Navigate to={user?.intent === 'builder' ? '/studio' : '/app/dashboard'} replace />;
   return children;
 }
 
@@ -76,6 +82,7 @@ export default function App() {
               {/* Public routes */}
               <Route path="/" element={<PublicRoute><LandingPage /></PublicRoute>} />
               <Route path="/onboarding" element={<PublicRoute><OnboardingPage /></PublicRoute>} />
+              <Route path="/onboarding/intent" element={<ProtectedRoute><IntentForkPage /></ProtectedRoute>} />
 
               {/* Protected app routes */}
               <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>

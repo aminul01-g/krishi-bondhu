@@ -22,3 +22,20 @@ Scale 0–5. 5 requires strong demonstrable evidence, not mere implementation.
 
 ## Headline judgement
 The product went from **“impressive surface, fragile seams”** to **“coherent, honest, demoable end-to-end”** in this cycle — every headline journey was executed live with a real provider key, and the farmer experience now actually uses the connection users configure. It is **not yet** an exceptional product: the farmer loop needs a mobile/Bengali-first redesign pass, RAG needs semantic-embedding baselines at realistic corpus sizes, and the legacy stacks (CrewAI personas, triple LLM layers, `main.py` monolith) remain the largest maintainability risks. Scores above deliberately cap at 3–4: existence of features was not counted as quality.
+
+## Round-2 delta (farmer-first redesign + semantic baseline)
+
+| Dimension | Round-1 final | Round-2 | Evidence |
+|---|---|---|---|
+| Product strategy | 3 | 3 | Intent fork shipped (farmer/builder/org routing + builder skip of farmer steps); strategy choice now embodied, but landing still leads with the farmer funnel for anonymous visitors. |
+| User experience | 3 | 3 | Mobile overflow fixed (Playground), image-flow coherence fixed, screenshots before/after captured. Full device/a11y pass still incomplete — no score rise claimed. |
+| Visual design | 3 | 3 | Seasonal advisory card + intent fork are coherent additions; studio remains generic-SaaS. No identity redesign attempted. |
+| Agricultural intelligence | 3 | 3 | Image flow now Groq/orchestrator-backed with uncertainty copy; accuracy still unmeasured (no labeled image set), so no rise. |
+| AI infrastructure | 4 | 4 | Farmer path now traced (`farmer_chat`) and workspace-routed; streaming/retry still absent. |
+| RAG quality | 3 | 3 | MiniLM semantic baseline measured (hybrid 1.00 hit-rate @400–600 vs 0.44 @1000; chunk-size default tightened 1000→600 on evidence). Production quality still depends on the user's configured embedder, and ranking remains Python-side — measurement improved, ceiling unchanged. |
+| Reliability | 4 | 4 | Regression suites green (145 backend + 15 frontend after Round-2 changes); atomic claim + rate limits added last round hold. |
+| Testing | 4 | 4 | Screenshot evidence added; mobile viewport probes executed. Postgres CI still blocked (no Docker daemon). |
+
+Round-2 did not inflate scores: the redesign is coherent and verified, but the remaining
+gaps (mobile device pass, semantic ranking at scale, expert-labeled accuracy) are exactly
+what would justify 4s/5s, and they remain open.

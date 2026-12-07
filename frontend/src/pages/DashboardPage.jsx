@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getDashboardSummary, getFarmerProfile } from '../services/api';
+import { getSeasonalAdvisory, SEASONAL_SOURCE_NOTE_BN } from '../utils/seasonalAdvisory';
 
 // Fallback to Dhaka if GPS fails
 const DEFAULT_LAT = 23.8103;
@@ -122,6 +123,18 @@ export default function DashboardPage() {
         <p className="text-text-secondary text-sm">
           আজ {greeting.date_bn}, {greeting.weekday_bn} | {greeting.district}
         </p>
+      </section>
+
+      {/* SECTION 1.5: Seasonal Advisory (calendar guide, labeled source) */}
+      <section className="px-4">
+        <div className="bg-surface rounded-2xl p-4 shadow-card border border-border">
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="font-bold text-text-primary">🌾 {getSeasonalAdvisory().titleBn}</h3>
+            <span className="text-xs font-semibold text-primary bg-primary/10 rounded-full px-2 py-0.5">{getSeasonalAdvisory().seasonBn}</span>
+          </div>
+          <p className="text-sm text-text-secondary">{getSeasonalAdvisory().tipBn}</p>
+          <p className="text-[11px] text-text-secondary mt-2">{SEASONAL_SOURCE_NOTE_BN}</p>
+        </div>
       </section>
 
       {/* SECTION 2: Weather + Irrigation Alert Card */}

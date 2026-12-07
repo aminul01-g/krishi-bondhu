@@ -15,9 +15,13 @@ from app.core.dependencies import get_current_user
 from app.core.rate_limit import limiter
 from pydantic import BaseModel, Field
 
+VALID_INTENTS = {"farmer", "builder", "organization"}
+
+
 class UserRegister(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=8, max_length=1000)
+    intent: str | None = None  # farmer|builder|organization (optional at register)
 
 router = APIRouter()
 
@@ -39,11 +43,15 @@ async def register(request: Request, user: UserRegister = Body(...), db: AsyncSe
 
     # Create new user with hashed password and a unique external_id
     # We do NOT log the raw password here.
+    if user.intent is not None and user.intent not in VALID_INTENTS:
+        raise HTTPException(status_code=400, detail=f"Invalid intent. Supported: {', '.join(sorted(VALID_INTENTS))}")
+
     hashed_pw = get_password_hash(user.password)
     new_user = User(
         username=user.username,
         hashed_password=hashed_pw,
-        external_id=str(uuid.uuid4())
+        external_id=str(uuid.uuid4()),
+        intent=user.intent,
     )
 
     db.add(new_user)
@@ -82,5 +90,24 @@ async def login_for_access_token(
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return {
         "username": current_user.username,
-        "external_id": current_user.external_id
+        "external_id": current_user.external_id,
+        "intent": getattr(current_user, "intent", None),
     }
+
+
+class IntentUpdate(BaseModel):
+    intent: str
+
+
+@router.patch("/me/intent")
+async def set_user_intent(body: IntentUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Set the onboarding intent (farmer|builder|organization)."""
+    if body.intent not in VALID_INTENTS:
+        raise HTTPException(status_code=400, detail=f"Invalid intent. Supported: {', '.join(sorted(VALID_INTENTS))}")
+    user = (await db.execute(select(User).where(User.id == current_user.id))).scalars().first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.intent = body.intent
+    await db.commit()
+    await db.refresh(user)
+    return {"username": user.username, "external_id": user.external_id, "intent": user.intent}

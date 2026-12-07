@@ -10,7 +10,7 @@ export default function KnowledgeBasesPage() {
   });
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 1000, overlap: 150, tags: '' });
+  const [form, setForm] = useState({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 600, overlap: 150, tags: '' });
 
   const guard = async (fn) => {
     setBusy(true); setFormError('');
@@ -26,7 +26,7 @@ export default function KnowledgeBasesPage() {
         embedding_model_config_id: form.embedding_model_config_id || undefined,
         chunking_config: { strategy: form.strategy, chunk_size: Number(form.chunk_size), overlap: Number(form.overlap) },
       });
-      setForm({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 1000, overlap: 150, tags: '' });
+      setForm({ name: '', description: '', embedding_model_config_id: '', strategy: 'recursive', chunk_size: 600, overlap: 150, tags: '' });
     });
   };
 

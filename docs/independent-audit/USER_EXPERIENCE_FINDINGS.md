@@ -55,6 +55,20 @@ API), Rounds 1–3 this audit plus the prior Groq walkthrough (Round 0).
 
 ## Remaining known issues (honest backlog)
 - Mobile viewport/device pass not completed (desktop only this audit).
+
+## Round 2 (delta pass, 2026-12-07)
+
+| ID | Sev | Issue | Fix | Status |
+|---|---|---|---|---|
+| BUG-18 | High | Farmer image upload answered by legacy CrewAI/env path (“LLM provider is not configured”) and duplicated when a question followed | `upload_image` now tries IntelligenceOrchestrator (workspace LLM + tools + safety) first, Crew fallback; response carries sources/confidence | Fixed — live Bengali answer with uncertainty note; vision findings honestly labeled offline/degraded |
+| BUG-19 | Med | Studio Playground overflowed horizontally at 390px (631px page width) | `grid-cols-1` + `minmax(0,1fr)` + `min-w-0` + `overflow-wrap:anywhere` | Fixed — re-probed at 386px = viewport width |
+| BUG-20 | High | Registration forced every user (incl. AI builders) through farmer-profile steps (district + crops required) | Intent selector at step 1; builder/organization skip farmer steps and land in Studio/dashboard; existing null-intent users get the one-time fork page | Fixed — fork verified live (persisted `farmer` intent, dashboard advisory card shown) |
+
+Round-2 scenario notes:
+- **New user:** intent fork intercepts null-intent accounts once; builder registrations skip farmer steps (API + UI verified for existing-user fork; fresh-register builder path covered by backend tests + code path, not a second live browser registration).
+- **Farmer mobile:** dashboard/chat/overview have no page-level horizontal overflow at 390px (providers table scrolls inside its container by design).
+- **Farmer image:** synthetic leaf image → uncertainty-first Bengali guidance via Groq; vision tier honestly reports offline/degraded in this environment (no env vision keys). Diagnostic accuracy remains unmeasured.
+- **Screenshots:** before/after sets under `evidence/screenshots/{before,after}/` (studio overview, farmer chat/dashboard desktop+mobile, playground mobile).
 - Farmer image-diagnosis quality unmeasured live (no sample image set); uncertainty messaging exists.
 - Studio mobile nav is functional-but-cramped; contrast/keyboard a11y pass incomplete.
 - Playground streaming, real reranker providers, LLM-judge eval, pgvector-native ranking: not implemented (see Architecture Audit).

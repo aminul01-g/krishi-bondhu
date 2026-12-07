@@ -84,8 +84,8 @@ export default function PlaygroundPage() {
     <div>
       <PageHeader title="AI Playground" subtitle="Chat with your knowledge bases through saved RAG configurations or agents. Every exchange is traced — open the trace id to inspect retrieval, timing and usage." />
       <ErrorBox error={error || boot.error} />
-      <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
-        <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="space-y-3 min-w-0">
           <Card>
             <h2 className="mb-2 font-semibold">New conversation</h2>
             <div className="space-y-2">
@@ -148,14 +148,14 @@ export default function PlaygroundPage() {
           </Card>
         </div>
 
-        <Card className="flex min-h-[520px] flex-col">
+        <Card className="flex min-h-[520px] flex-col min-w-0">
           {messages.length === 0 && <EmptyState title="No messages yet" hint={convId ? 'Ask a question about your documents below.' : 'Start a conversation on the left first.'} />}
           <div className="flex-1 space-y-3 overflow-y-auto pr-1">
             {messages.map((m, i) => (
               <div key={m.id || i} className={m.role === 'user' ? 'ml-auto max-w-[85%]' : 'mr-auto max-w-[92%]'}>
                 <div className={`rounded-2xl px-4 py-3 text-sm ${m.role === 'user' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100'}`}>
                   {m.role === 'assistant' ? (
-                    <div className="overflow-x-auto whitespace-normal [&_table]:my-2 [&_table]:border-collapse [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 dark:[&_td]:border-slate-600 [&_th]:border [&_th]:border-slate-300 [&_th]:px-2 [&_th]:py-1 dark:[&_th]:border-slate-600 [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-1 [&_h2]:mt-3 [&_h2]:font-bold [&_h3]:mt-2 [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:my-1 [&_strong]:font-semibold">
+                    <div className="overflow-x-auto whitespace-normal [overflow-wrap:anywhere] [&_table]:my-2 [&_table]:border-collapse [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 dark:[&_td]:border-slate-600 [&_th]:border [&_th]:border-slate-300 [&_th]:px-2 [&_th]:py-1 dark:[&_th]:border-slate-600 [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-1 [&_h2]:mt-3 [&_h2]:font-bold [&_h3]:mt-2 [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:my-1 [&_strong]:font-semibold">
                       <ReactMarkdown>{m.content}</ReactMarkdown>
                     </div>
                   ) : (

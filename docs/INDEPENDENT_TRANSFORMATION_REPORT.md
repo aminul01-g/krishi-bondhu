@@ -93,3 +93,34 @@ See `docs/independent-audit/FINAL_ASSESSMENT.md` for the scored before/after tab
 Bottom line: the seams that made the product feel broken or dishonest in real use are fixed and
 verified live; the remaining work is product-depth (farmer-first redesign, semantic RAG at scale,
 expert content) rather than repair. Scores are deliberately capped — existence was never counted as quality.
+
+## Round 2 — Farmer-first redesign & deepening (2026-12-07)
+
+Baseline committed first (`307d801`), Round-1 evidence frozen, before/after screenshots captured
+(`docs/independent-audit/evidence/screenshots/`).
+
+**Shipped:**
+- **Intent fork** (`users.intent` + migration `0016`, `PATCH /api/auth/me/intent`): registration
+  asks farmer/builder/organization up front; builders skip the farmer-profile steps entirely;
+  null-intent existing users get a one-time fork page; builders land in Studio, farmers in the
+  Bengali-first home. Verified live end-to-end (fork → persisted intent → dashboard).
+- **Seasonal advisory card** on the farmer dashboard from a pure, tested util
+  (`seasonalAdvisory.js`) — calendar guidance explicitly labeled as a guide, next to (not
+  instead of) the live-weather card with its own provenance.
+- **Image-question coherence (BUG-18):** `/api/upload_image` now answers via the intelligence
+  orchestrator (workspace LLM, tools, safety guard) with the CrewAI path as fallback only;
+  responses carry sources/confidence. Live-verified Bengali guidance with uncertainty copy.
+- **Mobile overflow fix (BUG-19):** Studio Playground no longer overflows at 390px (631px → 386px).
+- **Hardening carried over:** rate limits, atomic job claim, SQL allowlist (Round-1 audit §7).
+
+**Measured:**
+- RAG baseline v2 with local multilingual MiniLM vs hash/BM25/hybrid on a graded set —
+  see `AI_RAG_QUALITY_AUDIT.md` Round-2 section + `evidence/rag_baseline_r2.json`.
+- Mobile viewport probes (farmer chat/dashboard/overview clean at 390px; providers table
+  scrolls internally by design), before/after screenshots for redesigned surfaces.
+- Suites: backend 145+ passing incl. intent/language tests; frontend 15 passing incl.
+  seasonal-advisory unit tests; ESLint 0 errors.
+
+**Deferred with reasons:** Postgres/pgvector-native ranking + CI (no Docker daemon in this
+environment — migration/SQL reviewed, integration unverified); full device/a11y pass
+(viewport/emulation done, hardware/screen-reader not); legacy-stack removal (documented debt).

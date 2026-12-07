@@ -46,6 +46,15 @@
     "footer_rights": "All rights reserved."
   },
   "onboarding": {
+    "intent_title": "Who are you?",
+    "intent_subtitle": "Pick once — we tailor your home screen. You can switch anytime in Settings.",
+    "intent_farmer": "I'm a farmer",
+    "intent_farmer_desc": "Bengali crop, weather, market and disease help",
+    "intent_builder": "I build with AI",
+    "intent_builder_desc": "Providers, knowledge bases, RAG playground and traces",
+    "intent_org": "My organisation / students",
+    "intent_org_desc": "Shared knowledge bases and agricultural assistants",
+    "intent_continue": "Continue",
     "title": "Create Your Profile",
     "name_label": "Your Name",
     "name_placeholder": "Enter your name",

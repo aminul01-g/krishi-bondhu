@@ -58,6 +58,7 @@ export default function OnboardingPage() {
   const [landArea, setLandArea] = useState(5);
   const [experience, setExperience] = useState('');
 
+  const [intent, setIntent] = useState('farmer');
   const [pendingToken, setPendingToken] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -77,8 +78,15 @@ export default function OnboardingPage() {
     if (password.length < MIN_PASSWORD) { setError(t('onboarding.password_too_short')); return; }
     setLoading(true);
     try {
-      await register(username.trim(), password);
+      await register(username.trim(), password, intent);
       const data = await login(username.trim(), password);
+      // Builders/organisations skip the farmer-profile steps entirely —
+      // forcing crops/district on them was pure friction.
+      if (intent !== 'farmer') {
+        loginUser(data.access_token);
+        navigate(intent === 'builder' ? '/studio' : '/app/dashboard', { replace: true });
+        return;
+      }
       setPendingToken(data.access_token);
       setStep(2);
     } catch (err) {
@@ -192,6 +200,31 @@ export default function OnboardingPage() {
 
         <div className="flex-1 flex items-center justify-center px-6 pb-10">
           <div className="w-full max-w-sm animate-fade-up">
+            {!isLogin && step === 1 && (
+              <div className="mb-5" role="radiogroup" aria-label={t('onboarding.intent_title')}>
+                <p className="text-sm font-bold text-text-primary mb-1">{t('onboarding.intent_title')}</p>
+                <p className="text-xs text-text-secondary mb-3">{t('onboarding.intent_subtitle')}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { key: 'farmer', icon: '🌾', labelKey: 'onboarding.intent_farmer' },
+                    { key: 'builder', icon: '🤖', labelKey: 'onboarding.intent_builder' },
+                    { key: 'organization', icon: '🏢', labelKey: 'onboarding.intent_org' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={intent === opt.key}
+                      onClick={() => setIntent(opt.key)}
+                      className={`rounded-xl border-2 px-2 py-3 text-center ${intent === opt.key ? 'border-primary bg-primary/5' : 'border-border bg-surface'}`}
+                    >
+                      <span className="block text-xl mb-1" aria-hidden="true">{opt.icon}</span>
+                      <span className="block text-xs font-bold text-text-primary">{t(opt.labelKey)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {isLogin ? (
               <LoginView {...sharedFormProps} onSubmit={handleLogin} switchMode={switchMode} />
             ) : (

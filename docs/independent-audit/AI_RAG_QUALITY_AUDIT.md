@@ -65,3 +65,42 @@ nDCG (needs graded relevance), context precision/recall & faithfulness/relevancy
 LLM-judge scores (proxies are labeled token-overlap only), answer accuracy vs experts,
 image-diagnosis sensitivity/specificity. The Evaluation module records config snapshots,
 per-item retrieved ids and measured latencies so these can be added honestly later.
+
+## Round 2 — Chunking experiment (2026-12-07, `evidence/rag_baseline_r2.json`)
+
+One long 8-section document (~5,200 chars), 9 queries (8 EN paraphrases + 1 BN),
+top-3, hash-64 embeddings for dense. Section attribution = first heading in chunk
+(chunks spanning sections are credited to their first section — a conservative bias
+against large chunks, noted here because it inflates the small-chunk advantage).
+
+| Strategy@size | Chunks | Dense hit/MRR | BM25 hit/MRR | Hybrid hit/MRR |
+|---|---|---|---|---|
+| fixed@400 | 10 | 0.67 / 0.61 | 0.89 / 0.72 | 0.89 / 0.70 |
+| fixed@1000 | 4 | 0.33 / 0.33 | 0.33 / 0.33 | 0.33 / 0.33 |
+| recursive@400 | 13 | 0.78 / 0.70 | 0.89 / 0.83 | **1.00 / 0.87** |
+| recursive@1000 | 4 | 0.44 / 0.39 | 0.44 / 0.44 | 0.44 / 0.44 |
+| paragraph@400 | 12 | 0.78 / 0.65 | 0.89 / 0.89 | 0.78 / 0.72 |
+| paragraph@1000 | 4 | 0.44 / 0.39 | 0.44 / 0.44 | 0.44 / 0.44 |
+| sentence@400 | 10 | 0.78 / 0.72 | 0.78 / 0.78 | 0.89 / 0.76 |
+| sentence@1000 | 4 | 0.44 / 0.33 | 0.44 / 0.37 | 0.44 / 0.33 |
+
+**Decision taken:** default chunk size 1000 → **600** (backend + UI), keeping recursive
+as default strategy. Rationale: at 1000 chars multi-topic documents collapse to ~4 chunks
+spanning sections, roughly halving hit-rate across every method; 400 was best on this set
+but risks over-fragmenting longer prose, so 600 is the conservative evidence-based step.
+Re-run this harness before tuning further.
+
+**Semantic block (ONNX MiniLM via fastembed, same model family as the app default):**
+
+| Chunking (recursive) | Dense hit/MRR | BM25 hit/MRR | Hybrid hit/MRR |
+|---|---|---|---|
+| @400 | 0.89 / 0.89 | 0.89 / 0.89 | **1.00 / 0.94** |
+| @600 | **1.00 / 0.87** | 0.89 / 0.89 | **1.00 / 0.93** |
+| @1000 | 0.44 / 0.44 | 0.44 / 0.44 | 0.44 / 0.44 |
+
+Semantic dense beats hash-dense at 400–600 (0.89–1.00 vs 0.78 hit-rate) and hybrid is
+best-or-equal everywhere; at 1000 everything collapses to 0.44, confirming chunk
+granularity — not embedder choice — is the dominant variable on multi-topic documents
+(subject to the first-heading attribution caveat above). The shipped default (600,
+recursive) sits on the measured plateau. Full per-query rankings:
+`evidence/rag_baseline_r2.json`.

@@ -805,32 +805,64 @@ async def upload_image(
         # file path and pretended to have seen the image.
         vision_text = await asyncio.to_thread(VisionService().analyze_image, image_path, "disease")
 
-        # Enrich the vision prompt with the farmer's real context.
+        # Prefer the intelligence orchestrator (workspace LLM when configured,
+        # real tools + safety guard) — the legacy CrewAI/env path dead-ends
+        # with "LLM provider is not configured" for Studio-connected users.
+        reply_text = None
+        intelligence_meta: dict = {}
         try:
-            fctx = await FarmerContextAssembler.assemble(
-                db, current_user.id, current_user.external_id,
-                {"lat": lat, "lon": lon} if lat is not None else None,
-            )
-            ctx_note = f"Farmer context: {fctx.formatted}\n\n" if fctx.formatted else ""
-        except Exception:
-            ctx_note = ""
+            from app.intelligence import IntelligenceOrchestrator
 
-        vision_task = Task(
-            description=(
-                f"{ctx_note}Computer-vision analysis of the farmer's image:\n{vision_text}\n\n"
-                f"Question: {question}\n"
-                "Explain the likely problem in simple words, say how confident you are, "
+            farmer_question = question.strip() or "What is the problem shown in this crop image? Explain likely causes and safe next steps."
+            orch_message = (
+                f"{farmer_question}\n\n"
+                f"Computer-vision analysis of the farmer's image:\n{vision_text}\n\n"
+                "Explain the likely problem in simple words, state your uncertainty, "
                 "and give safe next steps. Never claim certainty."
-            ),
-            expected_output="A farmer-friendly diagnostic explanation with uncertainty and safe next steps.",
-            agent=disease_analyst
-        )
+            )
+            orch = IntelligenceOrchestrator()
+            orch_result = await orch.respond(
+                db,
+                message=orch_message,
+                user_id_int=current_user.id,
+                external_id=current_user.external_id,
+                gps=initial_state["gps"],
+                history=None,
+                language=initial_state["language"],
+            )
+            reply_text = orch_result.answer
+            intelligence_meta = orch_result.to_payload()
+        except Exception as orch_err:
+            logger.warning("Image orchestrator failed; falling back to crew", error=str(orch_err))
+            reply_text = None
 
-        crew_obj = KrishiCrew()
-        crew = crew_obj.create_crew(tasks=[vision_task])
+        if not reply_text:
+            # Enrich the vision prompt with the farmer's real context.
+            try:
+                fctx = await FarmerContextAssembler.assemble(
+                    db, current_user.id, current_user.external_id,
+                    {"lat": lat, "lon": lon} if lat is not None else None,
+                )
+                ctx_note = f"Farmer context: {fctx.formatted}\n\n" if fctx.formatted else ""
+            except Exception:
+                ctx_note = ""
 
-        result = await asyncio.to_thread(crew.kickoff, inputs=initial_state)
-        reply_text = str(result)
+            vision_task = Task(
+                description=(
+                    f"{ctx_note}Computer-vision analysis of the farmer's image:\n{vision_text}\n\n"
+                    f"Question: {question}\n"
+                    "Explain the likely problem in simple words, say how confident you are, "
+                    "and give safe next steps. Never claim certainty."
+                ),
+                expected_output="A farmer-friendly diagnostic explanation with uncertainty and safe next steps.",
+                agent=disease_analyst
+            )
+
+            crew_obj = KrishiCrew()
+            crew = crew_obj.create_crew(tasks=[vision_task])
+
+            result = await asyncio.to_thread(crew.kickoff, inputs=initial_state)
+            reply_text = str(result)
         # Safety layer: explicit uncertainty + handling notes for any
         # chemical treatment advice, regardless of what the model wrote.
         reply_text = guard_advice(
@@ -839,12 +871,20 @@ async def upload_image(
         )
 
         user_db_id = current_user.id
+        image_metadata = {"gps": initial_state["gps"]}
+        if intelligence_meta:
+            image_metadata.update({
+                "sources": intelligence_meta.get("sources"),
+                "tool_traces": intelligence_meta.get("tool_traces"),
+                "confidence": intelligence_meta.get("confidence"),
+                "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+            })
         saved_conv_id = await save_conversation_to_db(
             db,
             user_db_id,
             question,
             reply_text,
-            metadata={"gps": initial_state["gps"]},
+            metadata=image_metadata,
             media_url=image_path,
             external_id=current_user.external_id,
         )
@@ -872,7 +912,11 @@ async def upload_image(
             "vision_findings": vision_text,
             "tts_path": tts_path,
             "user_id": current_user.external_id,
-            "gps": initial_state["gps"]
+            "gps": initial_state["gps"],
+            "sources": intelligence_meta.get("sources") if intelligence_meta else None,
+            "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
+            "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
+            "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())
