@@ -18,7 +18,7 @@ export function cx(...parts) {
 /* ── Button ─────────────────────────────────────────────────────────── */
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-primary text-white hover:bg-primary-light active:bg-primary-dark shadow-sm',
+  primary: 'bg-primary text-white hover:bg-primary-700 active:bg-primary-dark shadow-sm',
   secondary: 'bg-primary-50 text-primary-dark border border-primary-200 hover:bg-primary-100',
   outline: 'border border-border-strong text-text-primary bg-surface hover:bg-primary-50 hover:border-primary-300',
   ghost: 'text-text-secondary hover:bg-primary-50 hover:text-primary-dark',

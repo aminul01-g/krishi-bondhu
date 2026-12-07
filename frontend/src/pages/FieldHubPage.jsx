@@ -276,7 +276,7 @@ function ManualCoordForm({ lat, lon, setLat, setLon, onSubmit, onRetryGps, retry
       <div className="mt-3 flex items-center gap-3">
         <button
           type="button" onClick={onSubmit}
-          className="rounded-btn bg-primary px-4 py-2 text-sm font-semibold text-white shadow-card hover:bg-primary-light active:scale-95 transition"
+          className="rounded-btn bg-primary px-4 py-2 text-sm font-semibold text-white shadow-card hover:bg-primary-700 active:scale-95 transition"
         >
           অবস্থান সেট করুন
         </button>

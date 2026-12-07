@@ -902,7 +902,7 @@ export default function ChatPage() {
                 type="button"
                 onClick={sendText}
                 disabled={loading || offline}
-                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-card transition-colors hover:bg-primary-light disabled:opacity-50"
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-card transition-colors hover:bg-primary-700 disabled:opacity-50"
                 aria-label={t('chat.send') || 'Send message'}
               >
                 <Send size={17} />

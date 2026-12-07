@@ -74,7 +74,7 @@ export function Field({ label, children, hint }) {
 }
 
 export const inputCls = 'w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-body text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-70';
-export const btnCls = 'inline-flex items-center justify-center gap-1.5 rounded-btn bg-primary px-4 py-2 text-caption font-semibold text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-50';
+export const btnCls = 'inline-flex items-center justify-center gap-1.5 rounded-btn bg-primary px-4 py-2 text-caption font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50';
 export const btnGhostCls = 'inline-flex items-center justify-center gap-1.5 rounded-btn border border-border-strong bg-surface px-3 py-1.5 text-caption font-semibold text-text-primary transition-colors hover:bg-primary-50 disabled:opacity-50';
 export const btnDangerCls = 'inline-flex items-center justify-center gap-1.5 rounded-btn border border-danger/30 px-3 py-1.5 text-caption font-semibold text-danger transition-colors hover:bg-danger-light disabled:opacity-50';
 
