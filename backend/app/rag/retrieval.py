@@ -128,8 +128,17 @@ async def _load_chunks(db: AsyncSession, workspace_id: str, kb_ids: list[str],
     doc_ids = {c.document_id for c in chunks}
     titles: dict[str, str] = {}
     if doc_ids:
-        rows = (await db.execute(select(Document.id, Document.title).where(Document.id.in_(doc_ids)))).all()
+        rows = (
+            await db.execute(
+                select(Document.id, Document.title, Document.review_status).where(Document.id.in_(doc_ids))
+            )
+        ).all()
+        rejected = {row[0] for row in rows if row[2] == "rejected"}
         titles = {row[0]: row[1] for row in rows}
+        # A rejected document is withdrawn from retrieval (it stays visible in
+        # the studio with its history intact).
+        if rejected:
+            chunks = [c for c in chunks if c.document_id not in rejected]
     return chunks, titles
 
 

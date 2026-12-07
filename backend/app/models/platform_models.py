@@ -115,6 +115,17 @@ class KnowledgeBase(Base):
     chunking_config = Column(JSON, nullable=True, default=dict)
     is_archived = Column(Boolean, nullable=False, default=False)
     is_system = Column(Boolean, nullable=False, default=False)
+    # --- Agricultural knowledge metadata (knowledge spine) -------------------
+    # Curators tag what a collection covers and where its authority comes from
+    # so the farmer surface can be honest about provenance and can filter by
+    # crop/region/season later without re-ingesting anything.
+    crop_tags = Column(JSON, nullable=True, default=list)  # e.g. ["rice", "potato"]
+    region = Column(String, nullable=True)  # e.g. "Bangladesh", "Rangpur"
+    season = Column(String, nullable=True)  # e.g. "Kharif-II", "Rabi"
+    source_authority = Column(String, nullable=True)  # e.g. "DAE", "BARI", "Expert reviewer"
+    # community | expert | verified | official. Shown to farmers next to a
+    # citation; never silently upgraded.
+    trust_level = Column(String, nullable=False, default="community", index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -136,6 +147,12 @@ class Document(Base):
     error = Column(Text, nullable=True)
     current_version = Column(Integer, nullable=False, default=1)
     doc_metadata = Column(JSON, nullable=True, default=dict)
+    # Review workflow: published is the default so existing corpora keep being
+    # retrievable; rejected documents are excluded from farmer retrieval.
+    review_status = Column(String, nullable=False, default="published", index=True)  # draft|in_review|published|rejected
+    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    review_note = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -375,3 +392,29 @@ class WorkflowExecution(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     started_at = Column(DateTime(timezone=True), nullable=True)
     finished_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class FarmerFeedback(Base):
+    """Farmer rating of one assistant answer, closing the knowledge loop.
+
+    A thumbs-down is a signal for curators: it stores the exact question,
+    answer, reason and the cited chunks so a reviewer can open the source
+    documents, fix the corpus, and mark the item resolved. No PII beyond the
+    authenticated user id is stored.
+    """
+
+    __tablename__ = "farmer_feedback"
+
+    id = Column(String, primary_key=True, default=_uuid)
+    workspace_id = Column(String, ForeignKey("workspaces.id"), nullable=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    conversation_id = Column(Integer, nullable=True)
+    query = Column(Text, nullable=False)
+    answer = Column(Text, nullable=True)
+    rating = Column(String, nullable=False, index=True)  # up|down
+    reason = Column(String, nullable=True)  # wrong|unsafe|unclear|not_local|helpful|other
+    comment = Column(Text, nullable=True)
+    sources = Column(JSON, nullable=True, default=list)  # [{chunk_id, title, score}]
+    status = Column(String, nullable=False, default="open", index=True)  # open|resolved
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    resolved_at = Column(DateTime(timezone=True), nullable=True)

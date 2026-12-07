@@ -61,6 +61,7 @@ from app.api.endpoints import rag as rag_routes
 from app.api.endpoints import traces as traces_routes
 from app.api.endpoints import workflows as workflows_routes
 from app.api.endpoints import workspaces as workspaces_routes
+from app.api.endpoints import feedback as feedback_routes
 from app.db import get_db, engine, DATABASE_URL, AsyncSessionLocal
 from app.models.db_models import Base, User, Conversation, IrrigationLog
 from app.core.dependencies import get_current_user
@@ -151,9 +152,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         csp = (
             "default-src 'self' https://huggingface.co;"
             "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://huggingface.co https://js.stripe.com https://m.stripe.network;"
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;"
-            "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com;"
-            "font-src 'self' https://fonts.gstatic.com data:;"
+            # Fonts are self-hosted (frontend/public/fonts) - no Google Fonts origin.
+            "style-src 'self' 'unsafe-inline';"
+            "style-src-elem 'self' 'unsafe-inline';"
+            "font-src 'self' data:;"
             "connect-src 'self' https://huggingface.co wss://huggingface.co https://*.hf.space wss://*.hf.space https://api.stripe.com https://m.stripe.network;"
             "img-src 'self' data: blob: https://huggingface.co https://*.stripe.com;"
             "media-src 'self' data: blob: https://huggingface.co;"
@@ -374,6 +376,7 @@ app.include_router(agents_routes.router, prefix="/api", tags=["agents"])
 app.include_router(traces_routes.router, prefix="/api", tags=["observability"])
 app.include_router(evaluations_routes.router, prefix="/api", tags=["evaluations"])
 app.include_router(workflows_routes.router, prefix="/api", tags=["workflows"])
+app.include_router(feedback_routes.router, prefix="/api", tags=["feedback"])
 
 # --- APScheduler Setup ---
 from apscheduler.schedulers.asyncio import AsyncIOScheduler

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +21,43 @@ from app.db import AsyncSessionLocal
 from app.models.platform_models import IngestionJob
 
 logger = logging.getLogger("platform_worker")
+
+# A worker that dies mid-job leaves the row in ``running`` forever. After this
+# lease the job is requeued (or failed when attempts are exhausted).
+JOB_LEASE_SECONDS = int(os.getenv("JOB_LEASE_SECONDS", "900"))
+
+
+async def requeue_expired_jobs(db: AsyncSession) -> int:
+    """Return jobs whose worker lease expired to the queue.
+
+    Portable across SQLite/Postgres: the comparison is done by the database on
+    ``started_at`` and the decision is applied per row in Python.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(seconds=JOB_LEASE_SECONDS)
+    stale = (
+        await db.execute(
+            select(IngestionJob).where(
+                IngestionJob.status == "running",
+                IngestionJob.started_at.is_not(None),
+                IngestionJob.started_at < cutoff,
+            )
+        )
+    ).scalars().all()
+    if not stale:
+        return 0
+    now = datetime.now(timezone.utc)
+    for job in stale:
+        if (job.attempts or 0) >= (job.max_attempts or 1):
+            job.status = "failed"
+            job.error = "worker lease expired after maximum attempts"
+            job.finished_at = now
+        else:
+            job.status = "pending"
+            job.started_at = None
+            job.error = "requeued: worker lease expired"
+    await db.commit()
+    logger.warning("Requeued %s expired job(s)", len(stale))
+    return len(stale)
 
 
 async def process_job(db: AsyncSession, job: IngestionJob) -> bool:
@@ -72,11 +111,13 @@ async def process_next_job() -> bool:
             )
         ).scalars().first()
         if candidate_id is None:
+            # Idle: recover jobs stranded by a dead worker before sleeping.
+            await requeue_expired_jobs(db)
             return False
         claim = await db.execute(
             _update(IngestionJob)
             .where(IngestionJob.id == candidate_id, IngestionJob.status == "pending")
-            .values(status="running")
+            .values(status="running", started_at=datetime.now(timezone.utc))
         )
         await db.commit()
         if (claim.rowcount or 0) == 0:

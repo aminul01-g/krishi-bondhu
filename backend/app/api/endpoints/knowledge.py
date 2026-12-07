@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field
@@ -47,12 +48,29 @@ def _max_upload_bytes() -> int:
     return max(1, mb) * 1024 * 1024
 
 
+TRUST_LEVELS = ("community", "expert", "verified", "official")
+REVIEW_STATUSES = ("draft", "in_review", "published", "rejected")
+
+
+def _validate_trust_level(value: str | None) -> str | None:
+    if value is None:
+        return None
+    if value not in TRUST_LEVELS:
+        raise HTTPException(status_code=400, detail=f"Unknown trust level '{value}'. Supported: {', '.join(TRUST_LEVELS)}")
+    return value
+
+
 class KBCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=160)
     description: str | None = None
     tags: list[str] | None = None
     embedding_model_config_id: str | None = None
     chunking_config: dict | None = None
+    crop_tags: list[str] | None = None
+    region: str | None = None
+    season: str | None = None
+    source_authority: str | None = None
+    trust_level: str | None = None
 
 
 class KBUpdate(BaseModel):
@@ -62,6 +80,16 @@ class KBUpdate(BaseModel):
     embedding_model_config_id: str | None = None
     chunking_config: dict | None = None
     is_archived: bool | None = None
+    crop_tags: list[str] | None = None
+    region: str | None = None
+    season: str | None = None
+    source_authority: str | None = None
+    trust_level: str | None = None
+
+
+class DocumentReview(BaseModel):
+    review_status: str
+    review_note: str | None = Field(default=None, max_length=2000)
 
 
 class UrlDocumentCreate(BaseModel):
@@ -148,6 +176,9 @@ async def create_kb(body: KBCreate, ws_role=Depends(resolve_workspace), db: Asyn
         embedding_model_config_id=emb.id if emb else None,
         embedding_model_id=emb.model_id if emb else None,
         embedding_dim=emb.embedding_dim if emb else None,
+        crop_tags=body.crop_tags or [], region=body.region, season=body.season,
+        source_authority=body.source_authority,
+        trust_level=_validate_trust_level(body.trust_level) or "community",
     )
     db.add(kb)
     await write_audit(db, workspace_id=ws.id, actor_user_id=user.id, action="kb.create", resource_type="knowledge_base", resource_id=kb.id)
@@ -199,6 +230,8 @@ async def update_kb(kb_id: str, body: KBUpdate, ws_role=Depends(resolve_workspac
         data.pop("embedding_model_config_id")
     if "chunking_config" in data and data["chunking_config"] is not None:
         data["chunking_config"] = _validate_chunking(data["chunking_config"])
+    if "trust_level" in data:
+        _validate_trust_level(data["trust_level"])
     for key, value in data.items():
         if value is not None:
             setattr(kb, key, value)
@@ -427,6 +460,41 @@ async def reindex_document(doc_id: str, ws_role=Depends(resolve_workspace), db: 
     await db.commit()
     await db.refresh(job)
     return {"job": serialize_job(job)}
+
+
+@router.patch("/documents/{doc_id}/review")
+async def review_document(
+    doc_id: str,
+    body: DocumentReview,
+    ws_role=Depends(resolve_workspace),
+    db: AsyncSession = Depends(get_db),
+):
+    """Set a document's review status (draft / in_review / published / rejected).
+
+    Rejected documents stay in the studio but are excluded from farmer
+    retrieval, so a bad source can be withdrawn without deleting its history.
+    """
+    ws, role, user = ws_role
+    if role == "viewer":
+        raise HTTPException(status_code=404, detail="Workspace not found")
+    if body.review_status not in REVIEW_STATUSES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown review status '{body.review_status}'. Supported: {', '.join(REVIEW_STATUSES)}",
+        )
+    doc = await _get_doc(db, ws.id, doc_id)
+    doc.review_status = body.review_status
+    doc.review_note = body.review_note
+    doc.reviewed_by = user.id
+    doc.reviewed_at = datetime.now(timezone.utc)
+    await write_audit(
+        db, workspace_id=ws.id, actor_user_id=user.id, action="document.review",
+        resource_type="document", resource_id=doc.id,
+        detail={"review_status": body.review_status},
+    )
+    await db.commit()
+    await db.refresh(doc)
+    return serialize_document(doc, await _chunk_count(db, ws.id, doc.id))
 
 
 @router.delete("/documents/{doc_id}")

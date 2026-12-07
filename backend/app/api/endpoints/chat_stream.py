@@ -226,6 +226,10 @@ async def chat_stream(
                             "url": src.url,
                             "snippet": src.snippet,
                             "score": src.score,
+                            "trust_level": src.trust_level,
+                            "authority": src.authority,
+                            "region": src.region,
+                            "season": src.season,
                         }
                     )
 

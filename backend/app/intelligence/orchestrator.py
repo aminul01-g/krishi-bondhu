@@ -78,6 +78,22 @@ class IntelligenceOrchestrator:
                 workspaces_seen.append(ws.id)
             if SYSTEM_WORKSPACE_ID not in workspaces_seen:
                 workspaces_seen.append(SYSTEM_WORKSPACE_ID)
+            # Provenance metadata per knowledge base, attached to each citation.
+            kb_meta: dict[str, dict] = {}
+            kb_rows = (
+                await db.execute(
+                    _select(
+                        _KB.id, _KB.trust_level, _KB.source_authority, _KB.region, _KB.season,
+                    ).where(_KB.workspace_id.in_(workspaces_seen))
+                )
+            ).all()
+            for kb_row in kb_rows:
+                kb_meta[kb_row[0]] = {
+                    "trust_level": kb_row[1],
+                    "authority": kb_row[2],
+                    "region": kb_row[3],
+                    "season": kb_row[4],
+                }
             for ws_id in workspaces_seen:
                 ws_kb_ids = [
                     r[0]
@@ -95,11 +111,19 @@ class IntelligenceOrchestrator:
                     if hit.chunk_id not in merged or hit.score > merged[hit.chunk_id].score:  # type: ignore[attr-defined]
                         merged[hit.chunk_id] = hit
             ranked = sorted(merged.values(), key=lambda r: -r.score)[:4]  # type: ignore[attr-defined]
-            return [
-                Source(id=r.chunk_id, title=r.document_title or "Knowledge base document",
-                       snippet=r.text[:240], url=(r.metadata or {}).get("url"), score=round(float(r.score), 4))
-                for r in ranked
-            ]
+            out: List[Source] = []
+            for r in ranked:
+                meta = kb_meta.get(r.knowledge_base_id, {})  # type: ignore[attr-defined]
+                out.append(Source(
+                    id=r.chunk_id, title=r.document_title or "Knowledge base document",  # type: ignore[attr-defined]
+                    snippet=r.text[:240], url=(r.metadata or {}).get("url"),  # type: ignore[attr-defined]
+                    score=round(float(r.score), 4),  # type: ignore[attr-defined]
+                    trust_level=meta.get("trust_level"),
+                    authority=meta.get("authority"),
+                    region=meta.get("region"),
+                    season=meta.get("season"),
+                ))
+            return out
         except Exception as exc:  # pragma: no cover - defensive fallback to legacy
             logger.debug("Workspace KB retrieval unavailable, using legacy corpus: %s", exc)
             return []

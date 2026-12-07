@@ -105,6 +105,8 @@ def serialize_kb(kb, stats: dict | None = None) -> dict:
         "embedding_model_id": kb.embedding_model_id, "embedding_dim": kb.embedding_dim,
         "chunking_config": kb.chunking_config or {},
         "is_archived": bool(kb.is_archived), "is_system": bool(kb.is_system),
+        "crop_tags": kb.crop_tags or [], "region": kb.region, "season": kb.season,
+        "source_authority": kb.source_authority, "trust_level": kb.trust_level or "community",
         "created_at": _iso(kb.created_at), "updated_at": _iso(kb.updated_at),
     }
     if stats:
@@ -120,6 +122,9 @@ def serialize_document(doc, chunk_count: int | None = None) -> dict:
         "checksum": doc.checksum, "status": doc.status, "error": doc.error,
         "current_version": doc.current_version, "metadata": doc.doc_metadata or {},
         "chunk_count": chunk_count,
+        "review_status": doc.review_status or "published",
+        "reviewed_by": doc.reviewed_by, "reviewed_at": _iso(doc.reviewed_at),
+        "review_note": doc.review_note,
         "created_at": _iso(doc.created_at), "updated_at": _iso(doc.updated_at),
     }
 
