@@ -30,6 +30,80 @@ class IntelligenceOrchestrator:
     def __init__(self):
         self.retrieval = get_retrieval_layer()
 
+    async def _retrieve_sources(self, db, message: str, user_id_int: int) -> List[Source]:
+        """Workspace-KB retrieval (BM25/hybrid over persisted chunks).
+
+        Active only when KB_RAG_ENABLED=true. Includes the user's own
+        knowledge bases plus the seeded system KB. Any failure (or no hits)
+        returns [] so the caller falls back to the legacy corpus layer.
+        """
+        import os
+
+        if os.getenv("KB_RAG_ENABLED", "").strip().lower() not in ("1", "true", "yes"):
+            return []
+        try:
+            from sqlalchemy import select as _select
+
+            from app.core.platform_deps import ensure_default_workspace
+            from app.models.db_models import User as _User
+            from app.models.platform_models import SYSTEM_WORKSPACE_ID, KnowledgeBase as _KB
+            from app.rag.retrieval import retrieve_chunks as _retrieve
+
+            user_row = (await db.execute(_select(_User).where(_User.id == user_id_int))).scalars().first()
+            kb_ids: list[str] = []
+            if user_row is not None:
+                ws = await ensure_default_workspace(db, user_row)
+                rows = (
+                    await db.execute(
+                        _select(_KB.id).where(
+                            _KB.workspace_id.in_([ws.id, SYSTEM_WORKSPACE_ID]),
+                            _KB.is_archived.is_(False),
+                        )
+                    )
+                ).all()
+                kb_ids = [r[0] for r in rows]
+            else:
+                rows = (
+                    await db.execute(_select(_KB.id).where(_KB.workspace_id == SYSTEM_WORKSPACE_ID, _KB.is_archived.is_(False)))
+                ).all()
+                kb_ids = [r[0] for r in rows]
+            if not kb_ids:
+                return []
+            # BM25 ranking is portable and needs no embedding model.
+            # retrieve_chunks filters by a single workspace_id; run per-workspace
+            # (user ws + system ws) and merge by score.
+            merged: dict[str, object] = {}
+            workspaces_seen: list[str] = []
+            if user_row is not None:
+                workspaces_seen.append(ws.id)
+            if SYSTEM_WORKSPACE_ID not in workspaces_seen:
+                workspaces_seen.append(SYSTEM_WORKSPACE_ID)
+            for ws_id in workspaces_seen:
+                ws_kb_ids = [
+                    r[0]
+                    for r in (
+                        await db.execute(_select(_KB.id).where(_KB.workspace_id == ws_id, _KB.is_archived.is_(False)))
+                    ).all()
+                ]
+                if not ws_kb_ids:
+                    continue
+                hits = await _retrieve(
+                    db, workspace_id=ws_id, knowledge_base_ids=ws_kb_ids,
+                    query=message, method="bm25", top_k=4,
+                )
+                for hit in hits:
+                    if hit.chunk_id not in merged or hit.score > merged[hit.chunk_id].score:  # type: ignore[attr-defined]
+                        merged[hit.chunk_id] = hit
+            ranked = sorted(merged.values(), key=lambda r: -r.score)[:4]  # type: ignore[attr-defined]
+            return [
+                Source(id=r.chunk_id, title=r.document_title or "Knowledge base document",
+                       snippet=r.text[:240], url=(r.metadata or {}).get("url"), score=round(float(r.score), 4))
+                for r in ranked
+            ]
+        except Exception as exc:  # pragma: no cover - defensive fallback to legacy
+            logger.debug("Workspace KB retrieval unavailable, using legacy corpus: %s", exc)
+            return []
+
     async def respond(
         self,
         db,
@@ -41,13 +115,22 @@ class IntelligenceOrchestrator:
         history: Optional[List[Dict[str, str]]] = None,
         language: str = "bn",
     ) -> IntelligenceResult:
+        # Language: a Bengali-script question means the farmer wants Bengali,
+        # even if the UI header says English (the common default). The header
+        # otherwise wins (explicit user language preference).
+        import re as _re
+
+        if _re.search(r"[\u0980-\u09FF]", message or ""):
+            language = "bn"
         # 1. Context
         ctx: FarmerContext = await FarmerContextAssembler.assemble(
             db, user_id_int, external_id, gps
         )
 
-        # 2. Retrieval (RAG)
-        sources: List[Source] = self.retrieval.retrieve(message, k=4)
+        # 2. Retrieval (RAG) — workspace KBs when KB_RAG_ENABLED, else legacy corpus.
+        sources: List[Source] = await self._retrieve_sources(db, message, user_id_int)
+        if not sources:
+            sources = self.retrieval.retrieve(message, k=4)
 
         # 3. Intent -> tools
         intent = classify_intent(message)
@@ -70,12 +153,47 @@ class IntelligenceOrchestrator:
             elif trace.error:
                 evidence.append(f"- {name}: unavailable ({trace.error})")
 
-        # 4. Synthesize
+        # 4. Synthesize — prefer the user's workspace chat model (Studio
+        # provider connection, e.g. Groq) so connecting a provider in the
+        # Studio also powers the farmer experience; fall back to the
+        # env-configured legacy LLM when no workspace model is configured.
         prompt = self._build_prompt(message, ctx, sources, evidence, history, language)
-        answer = self._synthesize(prompt, language)
+        ws_result = await self._synthesize_with_workspace_llm(db, user_id_int, prompt, language)
+        if ws_result:
+            answer = ws_result["text"]
+        else:
+            answer = self._synthesize(prompt, language)
         # Deterministic safety layer: chemical advice always carries handling
         # and verification notes, whatever the model produced.
         answer = guard_advice(answer, language)
+
+        # Observability parity: farmer chats served by a workspace model are
+        # traced like playground chats (stage timing + provider-reported tokens).
+        if ws_result:
+            try:
+                from app.models.platform_models import AITrace
+
+                db.add(AITrace(
+                    workspace_id=ws_result["workspace_id"],
+                    user_id=user_id_int,
+                    operation="farmer_chat",
+                    provider_type=ws_result.get("provider_type"),
+                    model_id=ws_result.get("model_id"),
+                    knowledge_base_ids=[],
+                    query=message[:2000],
+                    stages=[{"name": "llm_generation", "duration_ms": ws_result.get("latency_ms"), "status": "ok", "detail": f"model={ws_result.get('model_id')}"}],
+                    retrieved=[{"chunk_id": s.id, "document_title": s.title, "score": s.score, "snippet": s.snippet} for s in sources],
+                    token_usage=ws_result.get("token_usage"),
+                    latency_ms=ws_result.get("latency_ms"),
+                    status="ok",
+                ))
+                await db.commit()
+            except Exception as trace_exc:  # tracing must never break the reply
+                logger.debug("Farmer chat trace write failed: %s", trace_exc)
+                try:
+                    await db.rollback()
+                except Exception:
+                    pass
 
         # 5. Confidence + provenance
         confidence = self._confidence(ctx, traces, simulated)
@@ -91,6 +209,57 @@ class IntelligenceOrchestrator:
         return result
 
     # ------------------------------------------------------------------
+    @staticmethod
+    async def _synthesize_with_workspace_llm(db, user_id_int: int, prompt: str, language: str) -> dict | None:
+        """Generate with the user's default workspace chat model, if any.
+
+        Returns {text, token_usage, provider_type, model_id, latency_ms,
+        workspace_id} or None (caller falls back to the env LLM) when the user
+        has no workspace chat model configured or the call fails.
+        """
+        try:
+            from sqlalchemy import select as _select
+
+            from app.core.platform_deps import ensure_default_workspace
+            from app.models.db_models import User as _User
+            from app.rag.resolver import default_model, resolve_adapter
+
+            user_row = (await db.execute(_select(_User).where(_User.id == user_id_int))).scalars().first()
+            if user_row is None:
+                return None
+            ws = await ensure_default_workspace(db, user_row)
+            chat_cfg = await default_model(db, ws.id, "chat")
+            if chat_cfg is None:
+                return None
+            adapter, model_id = await resolve_adapter(db, ws.id, chat_cfg)
+            from app.core.prompts import REASONING_CHAT_INSTRUCTION
+
+            sys_inst = REASONING_CHAT_INSTRUCTION + (
+                "\n\nRespond in Bengali (Bangla) unless the user writes in English."
+                if language in ("bn", "bengali", "bn-BD")
+                else "\n\nRespond in English."
+            )
+            result = await adapter.chat(
+                [{"role": "system", "content": sys_inst}, {"role": "user", "content": prompt}],
+                model_id,
+                temperature=chat_cfg.temperature,
+                max_tokens=chat_cfg.max_output_tokens or 1024,
+            )
+            text = (result.text or "").strip()
+            if not text:
+                return None
+            return {
+                "text": text,
+                "token_usage": result.token_usage,
+                "provider_type": adapter.provider_type,
+                "model_id": model_id,
+                "latency_ms": result.latency_ms,
+                "workspace_id": ws.id,
+            }
+        except Exception as exc:  # fall back to env LLM on any failure
+            logger.debug("Workspace LLM synthesis unavailable, using env LLM fallback: %s", exc)
+            return None
+
     @staticmethod
     def _build_prompt(message, ctx, sources, evidence, history, language) -> str:
         lang_name = "Bengali (Bangla)" if language in ("bn", "bengali", "bn-BD") else "English"

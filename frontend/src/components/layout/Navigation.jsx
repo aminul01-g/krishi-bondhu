@@ -44,6 +44,7 @@ export function TopBar() {
           </h1>
         </div>
         <div className="flex items-center gap-2">
+          <NavLink to="/studio" className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary-dark hover:bg-primary/20">AI Studio</NavLink>
           <LanguageSwitcher compact />
           {user && (
             <button

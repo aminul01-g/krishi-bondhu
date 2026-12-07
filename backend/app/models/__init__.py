@@ -8,6 +8,7 @@ from . import community_models
 from . import marketplace_models
 from . import emergency_models
 from . import production_models
+from . import platform_models
 
 __all__ = [
     "Base",

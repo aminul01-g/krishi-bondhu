@@ -114,7 +114,6 @@ function DealerMap({ origin, dealers }) {
   // Initialise the map ONCE. The Leaflet global is loaded by a <script> tag in
   // index.html (render-blocking, in <head>), so it is available by the time
   // this component mounts. We guard anyway in case the CDN was unreachable.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const L = typeof window !== 'undefined' ? window.L : undefined;
     if (!containerRef.current) return;

@@ -599,7 +599,7 @@ export default function ChatPage() {
               <span aria-hidden="true">📡</span>
               <span>
                 You appear to be offline. Replies need a connection — your
-                message will be ready to send once you're back online.
+                message will be ready to send once you&apos;re back online.
               </span>
             </div>
           )}

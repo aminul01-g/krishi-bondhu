@@ -54,7 +54,9 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        // Override when :8000 is taken by another local service, e.g.
+        // VITE_API_PROXY_TARGET=http://localhost:8011 npm run dev
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:8000',
         changeOrigin: true,
       },
     },

@@ -151,6 +151,57 @@ cd backend
 python -m pytest --tb=short
 ```
 
+## AI Studio — Multi-Provider AI, RAG & Agricultural Intelligence Platform
+
+KrishiBondhu now also ships a **configurable AI engineering platform** at `/studio`
+(share the backend/accounts with the farmer experience, separate interface):
+
+- **Workspaces** with roles (owner/editor/viewer) — every resource is workspace-isolated.
+- **Provider & Model Studio** — connect your own providers (OpenAI, OpenRouter, Groq,
+  Ollama, vLLM/custom OpenAI-compatible, Google Gemini, Anthropic, Hugging Face — plus a
+  deterministic Mock and local sentence-transformers). API keys are Fernet-encrypted at
+  rest, never returned by the API, rotatable; models have roles (chat/embedding/rerank/
+  vision/audio), capabilities, defaults and optional user-supplied pricing.
+- **Knowledge Base Studio** — multiple KBs with configurable chunking
+  (fixed/recursive/paragraph/sentence), uploads (PDF/DOCX/TXT/MD/CSV/XLSX/HTML/JSON),
+  SSRF-guarded URL ingestion, duplicate detection, versioning/re-indexing, and a real
+  asynchronous ingestion pipeline (parse → chunk → embed → index) with job tracking/retries.
+- **RAG Studio + Playground** — dense/BM25/hybrid retrieval, metadata filters, thresholds,
+  query rewriting, optional reranking, persisted conversations, model comparison, and a
+  retrieval inspector showing measured scores and citations. Token usage/cost are shown only
+  when genuinely known (provider-reported / user-supplied pricing).
+- **Evaluation** — datasets with expected documents/chunks and exact retrieval metrics
+  (hit rate, Recall@K, Precision@K, MRR) plus clearly-labeled deterministic proxies.
+- **Agent Studio + Workflows** — agricultural assistant configurations bound to models/KBs/
+  real tools (templates included), and a validated sequential workflow executor
+  (ingest → retrieve → generate) backed by the same services.
+- **Observability** — per-run AI traces (stage timings, retrieved chunks, errors) with
+  search/filter/purge, usage analytics and an audit log.
+
+The Bengali-first farmer experience is unchanged; enable `KB_RAG_ENABLED=true` to have
+farmer chat retrieve from workspace knowledge bases (+ the seeded system KB) through the
+same RAG service.
+
+**Try it without any API keys:** sign in → **AI Studio** → Providers → add type **Mock**
+→ add models `mock-chat` / `mock-embed` → create a Knowledge Base → upload a document →
+wait for the job to finish → ask a question in the Playground and inspect the trace.
+
+Honest verification status: provider adapters are contract-tested offline
+(`httpx.MockTransport`) and the full journey is tested end-to-end with the deterministic
+Mock adapter; live-provider verification needs your own credentials (see
+[`docs/AI_PROVIDER_INTEGRATION.md`](./docs/AI_PROVIDER_INTEGRATION.md)).
+
+Documentation: [Project Audit](./docs/PROJECT_AUDIT.md) ·
+[System Architecture](./docs/SYSTEM_ARCHITECTURE.md) ·
+[Database Design](./docs/DATABASE_DESIGN.md) ·
+[API Documentation](./docs/API_DOCUMENTATION.md) ·
+[RAG Architecture](./docs/RAG_ARCHITECTURE.md) ·
+[Provider Integration](./docs/AI_PROVIDER_INTEGRATION.md) ·
+[Security](./docs/SECURITY.md) ·
+[Development Guide](./docs/DEVELOPMENT_GUIDE.md) ·
+[Deployment Guide](./docs/DEPLOYMENT_GUIDE.md) ·
+[Roadmap](./docs/IMPLEMENTATION_ROADMAP.md)
+
 ## Documentation
 
 - [Farmer Guide (Bengali)](./docs/FARMER_GUIDE_BN.md)

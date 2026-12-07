@@ -259,7 +259,7 @@ export default function TraceabilityPage() {
             scanResult.valid ? (
               <div className="bg-primary/10 text-primary rounded-btn p-4 text-center">
                 <p className="text-lg font-semibold">✅ Genuine</p>
-                <p className="text-[11px] mt-1">This batch's token matches the recorded hash. Trusted source.</p>
+                <p className="text-[11px] mt-1">This batch&apos;s token matches the recorded hash. Trusted source.</p>
                 <button onClick={() => copyText(window.location.origin + '/trace?batch=' + encodeURIComponent(scan.batch) + '&h=' + encodeURIComponent(scan.h) + '&t=' + encodeURIComponent(scan.t))}
                   className="text-[11px] underline mt-2">Copy verify link</button>
               </div>

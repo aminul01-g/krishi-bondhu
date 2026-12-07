@@ -53,6 +53,14 @@ from app.services.task_worker import task_worker_loop
 from app.services.memory import MemoryService
 from app.api.endpoints import memory as memory_routes
 from app.api.endpoints import chat_stream as chat_stream_routes
+from app.api.endpoints import agents as agents_routes
+from app.api.endpoints import evaluations as evaluations_routes
+from app.api.endpoints import knowledge as knowledge_routes
+from app.api.endpoints import providers as providers_routes
+from app.api.endpoints import rag as rag_routes
+from app.api.endpoints import traces as traces_routes
+from app.api.endpoints import workflows as workflows_routes
+from app.api.endpoints import workspaces as workspaces_routes
 from app.db import get_db, engine, DATABASE_URL, AsyncSessionLocal
 from app.models.db_models import Base, User, Conversation, IrrigationLog
 from app.core.dependencies import get_current_user
@@ -312,6 +320,18 @@ async def create_database_tables():
 
 
 @app.on_event("startup")
+async def seed_system_knowledge_base():
+    """Seed the system KB (idempotent; failures never block boot)."""
+    try:
+        from app.seed.system_kb import ensure_system_knowledge_base
+
+        async with AsyncSessionLocal() as db:
+            await ensure_system_knowledge_base(db)
+    except Exception as seed_err:  # pragma: no cover - defensive
+        logger.warning("System KB seed failed", error=str(seed_err))
+
+
+@app.on_event("startup")
 async def seed_verified_product_registry():
     """Populate the marketplace product-verification registry on boot (idempotent).
 
@@ -345,6 +365,15 @@ app.include_router(sustainability_routes.router, prefix="/api/sustainability", t
 app.include_router(farmer_profile_routes.router, prefix="/api/profile", tags=["profile"])
 app.include_router(dashboard_routes.router, prefix="/api/dashboard", tags=["dashboard"])
 app.include_router(chat_stream_routes.router, prefix="/api", tags=["chat"])
+# --- Platform studio (multi-provider AI + RAG ecosystem; additive) ---
+app.include_router(workspaces_routes.router, prefix="/api/workspaces", tags=["workspaces"])
+app.include_router(providers_routes.router, prefix="/api", tags=["providers"])
+app.include_router(knowledge_routes.router, prefix="/api", tags=["knowledge"])
+app.include_router(rag_routes.router, prefix="/api", tags=["rag-playground"])
+app.include_router(agents_routes.router, prefix="/api", tags=["agents"])
+app.include_router(traces_routes.router, prefix="/api", tags=["observability"])
+app.include_router(evaluations_routes.router, prefix="/api", tags=["evaluations"])
+app.include_router(workflows_routes.router, prefix="/api", tags=["workflows"])
 
 # --- APScheduler Setup ---
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -464,6 +493,14 @@ async def start_scheduler():
     import asyncio
     asyncio.create_task(task_worker_loop())
     logger.info("Async task worker started")
+    # Platform DB-poll worker (ingestion/evaluation/workflow jobs)
+    try:
+        from app.jobs.worker import platform_worker_loop
+
+        asyncio.create_task(platform_worker_loop())
+        logger.info("Platform background worker started")
+    except Exception as worker_err:  # pragma: no cover - defensive
+        logger.warning("Platform worker failed to start", error=str(worker_err))
 
 @app.on_event("shutdown")
 async def stop_scheduler():

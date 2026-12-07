@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './components/layout/AppLayout';
+import { StudioLayout } from './components/layout/StudioLayout';
 import { LoadingScreen } from './components/shared/LoadingStates';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 
@@ -26,6 +27,23 @@ const SustainabilityPage = lazy(() => import('./pages/SustainabilityPage'));
 const FieldHubPage = lazy(() => import('./pages/FieldHubPage'));
 const ProfileHubPage = lazy(() => import('./pages/ProfileHubPage'));
 const ProfileEditPage = lazy(() => import('./pages/ProfileEditPage'));
+// Studio (multi-provider AI/RAG platform) — additive routes under /studio
+const StudioOverviewPage = lazy(() => import('./pages/studio/OverviewPage'));
+const ProvidersPage = lazy(() => import('./pages/studio/ProvidersPage'));
+const ModelsPage = lazy(() => import('./pages/studio/ModelsPage'));
+const KnowledgeBasesPage = lazy(() => import('./pages/studio/KnowledgeBasesPage'));
+const KnowledgeBaseDetailPage = lazy(() => import('./pages/studio/KnowledgeBaseDetailPage'));
+const DocumentsJobsPage = lazy(() => import('./pages/studio/DocumentsJobsPage'));
+const RagStudioPage = lazy(() => import('./pages/studio/RagStudioPage'));
+const RetrievalExplorerPage = lazy(() => import('./pages/studio/RetrievalExplorerPage'));
+const PlaygroundPage = lazy(() => import('./pages/studio/PlaygroundPage'));
+const ConversationsPage = lazy(() => import('./pages/studio/ConversationsPage'));
+const AgentsPage = lazy(() => import('./pages/studio/AgentsPage'));
+const WorkflowsPage = lazy(() => import('./pages/studio/WorkflowsPage'));
+const EvaluationsPage = lazy(() => import('./pages/studio/EvaluationsPage'));
+const TracesPage = lazy(() => import('./pages/studio/TracesPage'));
+const AnalyticsPage = lazy(() => import('./pages/studio/AnalyticsPage'));
+const StudioSettingsPage = lazy(() => import('./pages/studio/SettingsPage'));
 
 /**
  * Protected route wrapper — redirects to onboarding if not authenticated.
@@ -79,6 +97,27 @@ export default function App() {
                 <Route path="field" element={<FieldHubPage />} />
                 <Route path="profile" element={<ProfileHubPage />} />
                 <Route path="profile/edit" element={<ProfileEditPage />} />
+              </Route>
+
+              {/* Studio (platform) routes — separate layout, shared auth */}
+              <Route path="/studio" element={<ProtectedRoute><StudioLayout /></ProtectedRoute>}>
+                <Route index element={<StudioOverviewPage />} />
+                <Route path="overview" element={<StudioOverviewPage />} />
+                <Route path="playground" element={<PlaygroundPage />} />
+                <Route path="conversations" element={<ConversationsPage />} />
+                <Route path="providers" element={<ProvidersPage />} />
+                <Route path="models" element={<ModelsPage />} />
+                <Route path="knowledge" element={<KnowledgeBasesPage />} />
+                <Route path="knowledge/:kbId" element={<KnowledgeBaseDetailPage />} />
+                <Route path="knowledge-documents" element={<DocumentsJobsPage />} />
+                <Route path="rag" element={<RagStudioPage />} />
+                <Route path="retrieval" element={<RetrievalExplorerPage />} />
+                <Route path="evaluation" element={<EvaluationsPage />} />
+                <Route path="agents" element={<AgentsPage />} />
+                <Route path="workflows" element={<WorkflowsPage />} />
+                <Route path="traces" element={<TracesPage />} />
+                <Route path="analytics" element={<AnalyticsPage />} />
+                <Route path="settings" element={<StudioSettingsPage />} />
               </Route>
 
               {/* Catch-all */}

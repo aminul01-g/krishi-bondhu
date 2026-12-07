@@ -1,3 +1,4 @@
+import calendar
 import os
 import json
 import logging
@@ -166,7 +167,7 @@ class WeatherService:
                     vals = [v for v in param_dict.values() if v != -999]
                     return round(sum(vals) / len(vals), 2) if vals else 0.0
 
-                return {
+                data = {
                     "temp_max": _avg(parameters.get("T2M_MAX", {})),
                     "temp_min": _avg(parameters.get("T2M_MIN", {})),
                     "temp_mean": _avg(parameters.get("T2M", {})),
@@ -175,6 +176,14 @@ class WeatherService:
                     "solar_radiation": _avg(parameters.get("ALLSKY_SFC_SW_DWN", {})),
                     "source": "nasa_power",
                 }
+                # NASA sometimes returns HTTP 200 with empty/fill-only parameters.
+                # Presenting the resulting 0.0 values as live measurements is
+                # actively misleading — treat as unavailable so the honest
+                # climate-average fallback (labeled climate_average) is used.
+                if data["temp_mean"] == 0.0 and data["temp_max"] == 0.0 and data["humidity"] == 0.0:
+                    logger.warning("NASA POWER returned no usable parameters; treating as unavailable")
+                    return None
+                return data
         except Exception as exc:
             logger.warning(f"NASA POWER API call failed: {exc}")
             return None

@@ -1,0 +1,479 @@
+{
+  "generated_from": "live app API baseline script (mock hashing embeddings, BM25/hybrid as implemented)",
+  "knowledge_base": "Rice Advisory (Groq demo)",
+  "documents": [
+    {
+      "title": "Aman rice calendar",
+      "status": "ready",
+      "chunks": 1
+    },
+    {
+      "title": "Alternate wetting and drying irrigation",
+      "status": "ready",
+      "chunks": 1
+    },
+    {
+      "title": "Urea fertilizer splits for rice",
+      "status": "ready",
+      "chunks": 1
+    },
+    {
+      "title": "Rice stem borer and fertilizer advisory",
+      "status": "ready",
+      "chunks": 1
+    }
+  ],
+  "methods": {
+    "dense": {
+      "hit_rate": 0.875,
+      "mrr": 0.6667,
+      "judged_queries": 8,
+      "queries": [
+        {
+          "query": "stem borer traps dead heart",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "when to transplant Aman rice",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Aman rice calendar",
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "alternate wetting and drying irrigation water saving",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Rice stem borer and fertilizer advisory",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "urea fertilizer splits tillering panicle initiation",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ স্টেম বোরার",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "সেচ কখন দিতে হবে অল্টারনেট ওয়েটিং অ্যান্ড ড্রাইং",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": true,
+          "rank": 3,
+          "top_titles": [
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "ইউরিয়া সার কতবার প্রয়োগ",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": true,
+          "rank": 2,
+          "top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "আমন ধান রোপণের সময় কখন",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": true,
+          "rank": 2,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Aman rice calendar",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "best tractor brand price in Dhaka",
+          "expected": [],
+          "irrelevant_probe_top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation"
+          ],
+          "top_score": 0.17364
+        }
+      ]
+    },
+    "bm25": {
+      "hit_rate": 0.5,
+      "mrr": 0.5,
+      "judged_queries": 8,
+      "queries": [
+        {
+          "query": "stem borer traps dead heart",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "when to transplant Aman rice",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Aman rice calendar",
+            "Rice stem borer and fertilizer advisory",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "alternate wetting and drying irrigation water saving",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "urea fertilizer splits tillering panicle initiation",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Urea fertilizer splits for rice",
+            "Rice stem borer and fertilizer advisory",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ স্টেম বোরার",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "সেচ কখন দিতে হবে অল্টারনেট ওয়েটিং অ্যান্ড ড্রাইং",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "ইউরিয়া সার কতবার প্রয়োগ",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "আমন ধান রোপণের সময় কখন",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "best tractor brand price in Dhaka",
+          "expected": [],
+          "irrelevant_probe_top_titles": [
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation",
+            "Urea fertilizer splits for rice"
+          ],
+          "top_score": 0.162271
+        }
+      ]
+    },
+    "hybrid": {
+      "hit_rate": 0.875,
+      "mrr": 0.6667,
+      "judged_queries": 8,
+      "queries": [
+        {
+          "query": "stem borer traps dead heart",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "when to transplant Aman rice",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Aman rice calendar",
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "alternate wetting and drying irrigation water saving",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Rice stem borer and fertilizer advisory",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "urea fertilizer splits tillering panicle initiation",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Urea fertilizer splits for rice",
+            "Rice stem borer and fertilizer advisory",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ স্টেম বোরার",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "সেচ কখন দিতে হবে অল্টারনেট ওয়েটিং অ্যান্ড ড্রাইং",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": true,
+          "rank": 3,
+          "top_titles": [
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "ইউরিয়া সার কতবার প্রয়োগ",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": true,
+          "rank": 2,
+          "top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "আমন ধান রোপণের সময় কখন",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": true,
+          "rank": 2,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Aman rice calendar",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "best tractor brand price in Dhaka",
+          "expected": [],
+          "irrelevant_probe_top_titles": [
+            "Aman rice calendar",
+            "Rice stem borer and fertilizer advisory",
+            "Alternate wetting and drying irrigation"
+          ],
+          "top_score": 0.032522
+        }
+      ]
+    },
+    "keyword": {
+      "hit_rate": 0.5,
+      "mrr": 0.5,
+      "judged_queries": 8,
+      "queries": [
+        {
+          "query": "stem borer traps dead heart",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Rice stem borer and fertilizer advisory",
+            "Urea fertilizer splits for rice"
+          ]
+        },
+        {
+          "query": "when to transplant Aman rice",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Aman rice calendar",
+            "Rice stem borer and fertilizer advisory",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "alternate wetting and drying irrigation water saving",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Alternate wetting and drying irrigation",
+            "Rice stem borer and fertilizer advisory",
+            "Aman rice calendar"
+          ]
+        },
+        {
+          "query": "urea fertilizer splits tillering panicle initiation",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": true,
+          "rank": 1,
+          "top_titles": [
+            "Urea fertilizer splits for rice",
+            "Rice stem borer and fertilizer advisory",
+            "Alternate wetting and drying irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ স্টেম বোরার",
+          "expected": [
+            "Rice stem borer and fertilizer advisory"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "সেচ কখন দিতে হবে অল্টারনেট ওয়েটিং অ্যান্ড ড্রাইং",
+          "expected": [
+            "Alternate wetting and drying irrigation"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "ইউরিয়া সার কতবার প্রয়োগ",
+          "expected": [
+            "Urea fertilizer splits for rice"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "আমন ধান রোপণের সময় কখন",
+          "expected": [
+            "Aman rice calendar"
+          ],
+          "hit": false,
+          "rank": null,
+          "top_titles": []
+        },
+        {
+          "query": "best tractor brand price in Dhaka",
+          "expected": [],
+          "irrelevant_probe_top_titles": [
+            "Aman rice calendar",
+            "Alternate wetting and drying irrigation",
+            "Urea fertilizer splits for rice"
+          ],
+          "top_score": 0.166667
+        }
+      ]
+    }
+  },
+  "note": "Dense uses deterministic token-hashing mock embeddings (64d), not a semantic model; BM25/hybrid/keyword are the production implementations. Irrelevant probe expects no requirement; top_score shows whether confident-looking results leak."
+}

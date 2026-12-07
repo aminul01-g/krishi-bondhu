@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getDashboardSummary, getFarmerProfile } from '../services/api';
-import { LoadingSpinner } from '../components/shared/LoadingStates';
 
 // Fallback to Dhaka if GPS fails
 const DEFAULT_LAT = 23.8103;

@@ -13,7 +13,18 @@ export function AuthProvider({ children }) {
     const ctrl = new AbortController();
     getMe(ctrl.signal)
       .then(setUser)
-      .catch(() => { localStorage.removeItem('kb_auth_token'); setToken(null); })
+      .catch((err) => {
+        // Only a definitive auth rejection ends the session. Transient failures
+        // (aborted/duplicated dev requests, network hiccups, 5xx) must NOT
+        // permanently clear an otherwise-valid token — otherwise a simple
+        // page reload can silently log the user out.
+        if (err?.status === 401 || err?.status === 403) {
+          localStorage.removeItem('kb_auth_token');
+          setToken(null);
+        } else {
+          console.warn('Session check failed transiently; keeping token for retry on next navigation.', err);
+        }
+      })
       .finally(() => setLoading(false));
     return () => ctrl.abort();
   }, [token]);
@@ -46,12 +57,16 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginUser = (accessToken) => {
+    // A workspace selection from a previous account must never leak into
+    // this session (the studio would 404 on every call).
+    localStorage.removeItem('kb_studio_workspace');
     localStorage.setItem('kb_auth_token', accessToken);
     setToken(accessToken);
   };
 
   const logout = () => {
     localStorage.removeItem('kb_auth_token');
+    localStorage.removeItem('kb_studio_workspace');
     setToken(null);
     setUser(null);
   };

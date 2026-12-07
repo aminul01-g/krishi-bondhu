@@ -38,7 +38,10 @@ services:
       - backend
 
   postgres:
-    image: postgres:15
+    # Custom image: PostGIS + pgvector (migrations 0007/0015 need both extensions).
+    build:
+      context: ./docker/postgres
+      dockerfile: Dockerfile
     container_name: krishibondhu_postgres
     environment:
       POSTGRES_USER: postgres
