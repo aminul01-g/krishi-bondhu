@@ -146,6 +146,14 @@ function SourcesPanel({ onClose, sources, tools, lat, lon, langLabel }) {
                 {s.detail && (
                   <div className="text-text-secondary text-xs mt-0.5">{s.detail}</div>
                 )}
+                {(s.trust_level || s.authority) && (
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px]">
+                    {s.trust_level && (
+                      <span className="rounded-pill bg-primary-50 px-1.5 py-px font-bold text-primary-dark">{s.trust_level}</span>
+                    )}
+                    {s.authority && <span className="text-text-tertiary">{s.authority}</span>}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -462,7 +470,7 @@ export default function ChatPage() {
           });
           setSources((prev) => [
             ...prev,
-            { title: c.title, detail: c.snippet, url: c.url, score: c.score },
+            { title: c.title, detail: c.snippet, url: c.url, score: c.score, trust_level: c.trust_level, authority: c.authority },
           ]);
         },
         /* onTool — a farm tool the orchestrator invoked; record it (never fake it) */
@@ -699,6 +707,14 @@ export default function ChatPage() {
                               className="inline-flex items-center gap-1 rounded-full border border-border bg-bg px-2.5 py-1 text-xs text-text-secondary transition-colors hover:text-primary"
                             >
                               <ExternalLink size={12} /> {c.title}
+                              {c.trust_level && c.trust_level !== 'community' && (
+                                <span
+                                  className={`rounded-pill px-1.5 py-px text-[10px] font-bold ${c.trust_level === 'official' ? 'bg-success-light text-success-dark' : 'bg-info-light text-info-dark'}`}
+                                  title={c.authority ? `Source: ${c.authority}` : 'Source trust level'}
+                                >
+                                  {c.trust_level}
+                                </span>
+                              )}
                             </a>
                           ))}
                         </div>
