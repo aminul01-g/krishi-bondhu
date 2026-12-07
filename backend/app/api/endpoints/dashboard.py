@@ -5,11 +5,15 @@ import json
 import logging
 import os
 
-from app.models.db_models import User
+from app.models.db_models import FarmerProfile, User
 from app.core.dependencies import get_current_user
+from app.db import get_db
 from app.services.weather_service import WeatherService
 from app.services.market_service import MarketService
 from app.services.alert_service import AlertService
+from app.services.alert_localization import localize_alert
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger("dashboard_api")
 router = APIRouter()
@@ -49,6 +53,7 @@ def get_bangla_date():
 @router.get("/summary")
 async def get_dashboard_summary(
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
     lat: float = Query(23.8103, description="Latitude (default Dhaka)"),
     lon: float = Query(90.4125, description="Longitude (default Dhaka)"),
     crops: str = Query("ধান", description="Comma separated list of crops")
@@ -74,11 +79,16 @@ async def get_dashboard_summary(
         crop_list = [c.strip() for c in crops.split(",") if c.strip()]
         primary_crop = crop_list[0] if crop_list else "ধান"
 
-        # 2. Greeting & Date
+        # 2. Greeting & Date. District comes from the farmer's saved profile;
+        # "আপনার এলাকা" is only an honest fallback when it is unknown.
         bn_date, bn_weekday = get_bangla_date()
+        profile = (
+            await db.execute(select(FarmerProfile).where(FarmerProfile.user_id == current_user.id))
+        ).scalars().first()
+        district = (profile.district if profile and profile.district else None) or "আপনার এলাকা"
         greeting = {
             "username": current_user.username or "কৃষক বন্ধু",
-            "district": "আপনার এলাকা", # Could be fetched via reverse geocoding
+            "district": district,
             "date_bn": bn_date,
             "weekday_bn": bn_weekday
         }
@@ -146,7 +156,8 @@ async def get_dashboard_summary(
                 alerts_list.append({
                     "id": f"alert_{i}",
                     "type": alert_type,
-                    "text_bn": alert_text.replace("High risk.", "উচ্চ ঝুঁকি।").replace("Moderate risk.", "মাঝারি ঝুঁকি।") # basic translation if returned in English
+                    # Reviewed Bengali template lookup; never raw English.
+                    "text_bn": localize_alert(alert_text),
                 })
 
         # Assemble final response

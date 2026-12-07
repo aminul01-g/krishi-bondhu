@@ -101,8 +101,8 @@ def test_document_review_workflow(spine, db_session):
         headers={"X-Workspace-Id": ws_id},
     )
     assert resp.status_code == 201, resp.text
-    doc_id = resp.json()["id"]
-    assert resp.json()["review_status"] == "published"
+    doc_id = resp.json()["document"]["id"]
+    assert resp.json()["document"]["review_status"] == "published"
 
     resp = client.patch(
         f"/api/documents/{doc_id}/review",

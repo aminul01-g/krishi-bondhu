@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
-import { streamChat, postUploadAudio, postUploadImage, postFeedback } from '../services/api';
+import { streamChat, postUploadAudio, postUploadImage, postFeedback, getConversations } from '../services/api';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { Spinner } from '../components/shared/LoadingStates';
 import { Alert, Bot, CheckCircle, ExternalLink, Globe, MapPin, Mic, Paperclip, Pause, Send, Square, ThumbsDown, ThumbsUp, Volume2, VolumeX, X, XCircle } from '../components/ui/Icons.jsx';
@@ -326,6 +326,32 @@ export default function ChatPage() {
     },
     [ttsEnabled, playTts]
   );
+
+  // Restore the most recent exchanges once, so a returning farmer continues
+  // where they left off instead of seeing an empty chat. The fetch promise is
+  // shared across StrictMode's double effect run and applied exactly once.
+  const historyPromiseRef = useRef(null);
+  const historyAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!historyPromiseRef.current) historyPromiseRef.current = getConversations();
+    historyPromiseRef.current
+      .then((rows) => {
+        if (historyAppliedRef.current) return;
+        historyAppliedRef.current = true;
+        const recent = (rows || []).slice(0, 6).reverse();
+        const restored = [];
+        for (const conv of recent) {
+          const ts = conv.created_at ? Date.parse(conv.created_at) : Date.now();
+          if (conv.transcript) restored.push({ role: 'user', content: conv.transcript, ts });
+          const reply = conv.metadata?.reply_text;
+          if (reply) restored.push({ role: 'assistant', content: reply, ts, tts_path: conv.tts_path ?? null });
+        }
+        if (restored.length) {
+          setMessages((m) => [...m, ...restored]);
+        }
+      })
+      .catch(() => { /* history is optional; a fresh chat still works */ });
+  }, []);
 
   // Track connectivity for the offline state.
   useEffect(() => {
@@ -754,7 +780,7 @@ export default function ChatPage() {
                       )}
 
                       {/* Was this answer useful? Feeds the knowledge-review queue. */}
-                      {msg.role === 'assistant' && !msg.error && !msg.streaming && msg.content && (
+                      {msg.role === 'assistant' && !msg.error && !msg.streaming && msg.content && messages[i - 1]?.role === 'user' && (
                         <div className="mt-2 flex items-center gap-1 border-t border-border/60 pt-1.5">
                           {feedback[i] === 'sent' ? (
                             <span className="text-micro text-text-tertiary">Thanks — this helps improve the advice.</span>

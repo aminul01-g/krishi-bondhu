@@ -30,6 +30,15 @@ async def workspace_role(db: AsyncSession, workspace_id: str, user_id: int) -> s
 
 
 async def ensure_default_workspace(db: AsyncSession, user: User) -> Workspace:
+    """Return the user's first workspace, creating one exactly once.
+
+    Concurrency: on Postgres the user row is locked for the duration of the
+    check-and-create, so two simultaneous first requests cannot both create a
+    workspace (previously a race produced two identical "My Workspace" rows,
+    and the farmer chat could look in the empty one). Workspace and membership
+    are written in ONE transaction so a crash cannot leave an orphan workspace.
+    """
+    await db.execute(select(User.id).where(User.id == user.id).with_for_update())
     membership = (
         await db.execute(
             select(WorkspaceMember)
@@ -41,10 +50,14 @@ async def ensure_default_workspace(db: AsyncSession, user: User) -> Workspace:
         ws = (await db.execute(select(Workspace).where(Workspace.id == membership.workspace_id))).scalars().first()
         if ws is not None:
             return ws
-    ws = Workspace(name="My Workspace", owner_id=user.id, settings={})
-    db.add(ws)
-    await db.commit()
-    await db.refresh(ws)
+    # Recover an owned workspace that lost its membership row (older crash).
+    ws = (
+        await db.execute(select(Workspace).where(Workspace.owner_id == user.id).order_by(Workspace.created_at.asc()))
+    ).scalars().first()
+    if ws is None:
+        ws = Workspace(name="My Workspace", owner_id=user.id, settings={})
+        db.add(ws)
+        await db.flush()  # assign the id without committing
     db.add(WorkspaceMember(workspace_id=ws.id, user_id=user.id, role="owner"))
     await db.commit()
     await db.refresh(ws)
