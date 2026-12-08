@@ -38,6 +38,7 @@ const AgentsPage = lazy(() => import('./pages/studio/AgentsPage'));
 const WorkflowsPage = lazy(() => import('./pages/studio/WorkflowsPage'));
 const EvaluationsPage = lazy(() => import('./pages/studio/EvaluationsPage'));
 const FeedbackPage = lazy(() => import('./pages/studio/FeedbackPage'));
+const KnowledgeIntelligencePage = lazy(() => import('./pages/studio/KnowledgeIntelligencePage'));
 const TracesPage = lazy(() => import('./pages/studio/TracesPage'));
 const AnalyticsPage = lazy(() => import('./pages/studio/AnalyticsPage'));
 const StudioSettingsPage = lazy(() => import('./pages/studio/SettingsPage'));
@@ -119,6 +120,7 @@ export default function App() {
                 <Route path="retrieval" element={<RetrievalExplorerPage />} />
                 <Route path="evaluation" element={<EvaluationsPage />} />
                 <Route path="feedback" element={<FeedbackPage />} />
+                <Route path="knowledge-intelligence" element={<KnowledgeIntelligencePage />} />
                 <Route path="agents" element={<AgentsPage />} />
                 <Route path="workflows" element={<WorkflowsPage />} />
                 <Route path="traces" element={<TracesPage />} />

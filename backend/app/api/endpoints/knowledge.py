@@ -214,6 +214,45 @@ async def get_kb(kb_id: str, ws_role=Depends(resolve_workspace), db: AsyncSessio
     return serialize_kb(kb, await _kb_stats(db, ws.id, kb.id))
 
 
+@router.get("/knowledge-bases/{kb_id}/intelligence")
+async def kb_intelligence(kb_id: str, ws_role=Depends(resolve_workspace), db: AsyncSession = Depends(get_db)):
+    """Knowledge-intelligence scan: cross-document contradiction candidates
+    + crop/topic coverage gaps for this KB (workspace-isolated, read-only).
+
+    Deterministic analysis over the KB's chunks — see
+    app/services/knowledge_intelligence.py. Contradictions are review
+    candidates with provenance, never asserted verdicts.
+    """
+    from app.services.knowledge_intelligence import analyze_knowledge
+
+    ws, _, _ = ws_role
+    kb = await _get_kb(db, ws.id, kb_id)
+    chunks = list((await db.execute(
+        select(DocumentChunk)
+        .where(DocumentChunk.workspace_id == ws.id, DocumentChunk.knowledge_base_id == kb.id)
+        .order_by(DocumentChunk.document_id, DocumentChunk.chunk_index)
+    )).scalars().all())
+    doc_ids = {c.document_id for c in chunks}
+    titles: dict[str, str] = {}
+    if doc_ids:
+        rows = (await db.execute(
+            select(Document.id, Document.title).where(Document.id.in_(doc_ids))
+        )).all()
+        titles = {row[0]: row[1] for row in rows}
+    payload = [
+        {
+            "chunk_id": c.id,
+            "document_id": c.document_id,
+            "document_title": titles.get(c.document_id),
+            "text": c.text or "",
+            "metadata": c.chunk_metadata or {},
+        }
+        for c in chunks
+    ]
+    report = analyze_knowledge(payload, scope_crops=list(kb.crop_tags or []) or None)
+    return {"knowledge_base_id": kb.id, "knowledge_base_name": kb.name, **report}
+
+
 @router.patch("/knowledge-bases/{kb_id}")
 async def update_kb(kb_id: str, body: KBUpdate, ws_role=Depends(resolve_workspace), db: AsyncSession = Depends(get_db)):
     ws, role, _ = ws_role

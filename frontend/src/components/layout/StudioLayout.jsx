@@ -17,6 +17,7 @@ const NAV = [
     { to: '/studio/knowledge-documents', label: 'Documents & Jobs', icon: FileText },
     { to: '/studio/evaluation', label: 'Evaluation', icon: BarChart },
     { to: '/studio/feedback', label: 'Farmer Feedback', icon: Chat },
+    { to: '/studio/knowledge-intelligence', label: 'Knowledge Intelligence', icon: Search },
   ]},
   { group: 'RAG Engineering', items: [
     { to: '/studio/rag', label: 'RAG Studio', icon: Layers },
