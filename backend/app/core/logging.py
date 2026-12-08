@@ -51,7 +51,54 @@ def get_logger(name: str):
     """
     if _HAVE_STRUCTLOG:
         return structlog.get_logger(name)
-    return logging.getLogger(name)
+    return _StdlibCompatLogger(logging.getLogger(name))
+
+
+class _StdlibCompatLogger:
+    """Stdlib logger accepting structlog-style keyword context.
+
+    Call sites across the app use structlog conventions
+    (``logger.exception(..., code=exc.code, exc=str(exc))``). A bare stdlib
+    logger raises ``TypeError`` on those kwargs — which, discovered in live
+    browser simulation (mission six, B-02), crashed the very error handler
+    that was trying to log a 500. This adapter folds extra kwargs into the
+    message and maps ``exc``/``exc_info`` onto stdlib exc_info handling.
+    """
+
+    def __init__(self, logger: logging.Logger) -> None:
+        self._logger = logger
+
+    def bind(self, **_kwargs):
+        return self
+
+    def _emit(self, level: int, msg, args, kwargs, *, force_exc_info: bool = False) -> None:
+        exc = kwargs.pop("exc", None)
+        exc_info = kwargs.pop("exc_info", None)
+        if isinstance(exc, BaseException):
+            exc_info = (type(exc), exc, exc.__traceback__)
+        elif force_exc_info and exc_info is None:
+            exc_info = True
+        if kwargs:
+            msg = f"{msg} " + " ".join(f"{k}={v!r}" for k, v in kwargs.items())
+        self._logger.log(level, msg, *args, exc_info=exc_info)
+
+    def debug(self, msg, *args, **kwargs) -> None:
+        self._emit(logging.DEBUG, msg, args, kwargs)
+
+    def info(self, msg, *args, **kwargs) -> None:
+        self._emit(logging.INFO, msg, args, kwargs)
+
+    def warning(self, msg, *args, **kwargs) -> None:
+        self._emit(logging.WARNING, msg, args, kwargs)
+
+    def error(self, msg, *args, **kwargs) -> None:
+        self._emit(logging.ERROR, msg, args, kwargs)
+
+    def exception(self, msg, *args, **kwargs) -> None:
+        self._emit(logging.ERROR, msg, args, kwargs, force_exc_info=True)
+
+    def critical(self, msg, *args, **kwargs) -> None:
+        self._emit(logging.CRITICAL, msg, args, kwargs)
 
 # Initialize logging on module load
 configure_logging()

@@ -7,8 +7,11 @@ workspace get a personal default workspace on first platform use.
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.db_models import User
@@ -29,39 +32,83 @@ async def workspace_role(db: AsyncSession, workspace_id: str, user_id: int) -> s
     return row.role if row else None
 
 
-async def ensure_default_workspace(db: AsyncSession, user: User) -> Workspace:
-    """Return the user's first workspace, creating one exactly once.
+async def _find_workspace(db: AsyncSession, user_id: int) -> tuple[Workspace | None, bool]:
+    """(workspace, has_membership) for the user's default workspace, if any.
 
-    Concurrency: on Postgres the user row is locked for the duration of the
-    check-and-create, so two simultaneous first requests cannot both create a
-    workspace (previously a race produced two identical "My Workspace" rows,
-    and the farmer chat could look in the empty one). Workspace and membership
-    are written in ONE transaction so a crash cannot leave an orphan workspace.
+    Takes the raw id (not the ORM object) so recovery lookups still work
+    after a rollback has expired every instance in the session.
     """
-    await db.execute(select(User.id).where(User.id == user.id).with_for_update())
     membership = (
         await db.execute(
             select(WorkspaceMember)
-            .where(WorkspaceMember.user_id == user.id)
+            .where(WorkspaceMember.user_id == user_id)
             .order_by(WorkspaceMember.id.asc())
         )
     ).scalars().first()
     if membership is not None:
         ws = (await db.execute(select(Workspace).where(Workspace.id == membership.workspace_id))).scalars().first()
         if ws is not None:
-            return ws
+            return ws, True
     # Recover an owned workspace that lost its membership row (older crash).
     ws = (
-        await db.execute(select(Workspace).where(Workspace.owner_id == user.id).order_by(Workspace.created_at.asc()))
+        await db.execute(select(Workspace).where(Workspace.owner_id == user_id).order_by(Workspace.created_at.asc()))
     ).scalars().first()
-    if ws is None:
-        ws = Workspace(name="My Workspace", owner_id=user.id, settings={})
-        db.add(ws)
-        await db.flush()  # assign the id without committing
-    db.add(WorkspaceMember(workspace_id=ws.id, user_id=user.id, role="owner"))
-    await db.commit()
-    await db.refresh(ws)
-    return ws
+    return ws, False
+
+
+# Per-user locks serializing default-workspace creation within this process.
+# The Postgres row lock (with_for_update below) covers multi-process deploys;
+# on SQLite that lock is a no-op and concurrent first-load requests (e.g.
+# StudioLayout + Overview both listing workspaces, or React dev double
+# effects) raced to create two "My Workspace" rows (mission-six B-02).
+_default_ws_locks: dict[int, asyncio.Lock] = {}
+
+
+def _default_ws_lock(user_id: int) -> asyncio.Lock:
+    lock = _default_ws_locks.get(user_id)
+    if lock is None:
+        lock = asyncio.Lock()
+        _default_ws_locks[user_id] = lock
+    return lock
+
+
+async def ensure_default_workspace(db: AsyncSession, user: User) -> Workspace:
+    """Return the user's first workspace, creating one exactly once.
+
+    Concurrency: on Postgres the user row is locked for the duration of the
+    check-and-create. On SQLite (local dev) ``with_for_update`` locks nothing,
+    and the Studio fires concurrent first-load requests — so the create is
+    additionally guarded: if a racing transaction commits membership first,
+    our insert raises IntegrityError, we roll back and return the winner's
+    workspace instead of surfacing a 500 (mission-six B-02, found in live
+    browser simulation). Workspace and membership are written in ONE
+    transaction so a crash cannot leave an orphan workspace.
+    """
+    async with _default_ws_lock(user.id):
+        return await _ensure_default_workspace_inner(db, user)
+
+
+async def _ensure_default_workspace_inner(db: AsyncSession, user: User) -> Workspace:
+    user_id = user.id
+    await db.execute(select(User.id).where(User.id == user_id).with_for_update())
+    ws, has_membership = await _find_workspace(db, user_id)
+    if ws is not None and has_membership:
+        return ws
+    try:
+        if ws is None:
+            ws = Workspace(name="My Workspace", owner_id=user_id, settings={})
+            db.add(ws)
+            await db.flush()  # assign the id without committing
+        db.add(WorkspaceMember(workspace_id=ws.id, user_id=user_id, role="owner"))
+        await db.commit()
+        await db.refresh(ws)
+        return ws
+    except IntegrityError:
+        await db.rollback()
+        recovered, _ = await _find_workspace(db, user_id)
+        if recovered is not None:
+            return recovered
+        raise
 
 
 async def list_my_workspaces(db: AsyncSession, user: User) -> list[tuple[Workspace, str]]:
