@@ -50,6 +50,6 @@ The paired explore-browser went offline, so the full journey was repeated agains
 
 - **Real LLM generation quality** (Mock only) — needs provider keys (D1).
 - **Voice STT/TTS quality** — UI present; no STT provider configured.
-- **Docker deployment** — daemon unavailable in this environment.
+- **Docker deployment** — daemon unavailable in this environment for a local compose run; however, the GitHub CI **build job passed** on PR #22 (see B-07), so the Docker image build itself is CI-verified.
 - **Eval *run* execution in UI** — seeding verified; runs are covered by automated integration tests with MockModels; a UI run against the sim KB with corpus-id expectations would score ~0 by construction (expected ids are starter-corpus ids), so it was not presented as a meaningful demo.
 - Native mobile devices — responsive layout spot-checked via desktop viewport only; CSS uses existing mobile-first patterns from prior missions.

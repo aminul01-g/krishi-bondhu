@@ -1,5 +1,5 @@
 # --- Stage 1: Build Frontend ---
-FROM node:18-slim AS frontend-builder
+FROM node:20-slim AS frontend-builder
 WORKDIR /app/frontend
 ENV NODE_ENV=production
 # Increase memory limit for Node.js build process
