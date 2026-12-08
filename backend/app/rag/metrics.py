@@ -11,6 +11,7 @@ never presented as faithfulness percentages from a judge model.
 
 from __future__ import annotations
 
+import math
 import re
 
 from .retrieval import tokenize
@@ -20,12 +21,22 @@ METRIC_DEFINITIONS = {
     "recall_at_k": "Fraction of expected items retrieved within top-k (per question, averaged). Exact deterministic metric.",
     "precision_at_k": "Fraction of retrieved top-k items that are expected (per question, averaged). Exact deterministic metric.",
     "mean_reciprocal_rank": "Mean of 1/rank of the first expected item. Exact deterministic metric.",
+    "ndcg_at_k": "Binary-relevance normalized discounted cumulative gain at k: relevant items ranked higher score more. Exact deterministic metric.",
     "citation_presence_rate": "Fraction of answers containing at least one [n] citation marker. Deterministic presence check, not a quality judge.",
     "answer_context_overlap_proxy": "Token-overlap (Jaccard-ish recall) between answer tokens and retrieved-context tokens. A labeled deterministic proxy, NOT LLM-judged faithfulness.",
     "answer_reference_overlap_proxy": "Token overlap between answer and the human reference answer. A labeled deterministic proxy, NOT an LLM judge score.",
     "avg_latency_ms": "Mean measured wall-clock latency of retrieval+generation calls in the run (only values actually measured).",
     "total_prompt_tokens_reported": "Sum of prompt tokens *only where the provider reported usage*; null when no provider reported it.",
 }
+
+
+def _ndcg_at_k(relevances: list[int], ideal_hits: int) -> float:
+    """Binary NDCG@k. ``ideal_hits`` = number of relevant items that exist."""
+    if ideal_hits <= 0 or not relevances:
+        return 0.0
+    dcg = sum(rel / math.log2(rank + 1) for rank, rel in enumerate(relevances, start=1) if rel)
+    ideal = sum(1.0 / math.log2(rank + 1) for rank in range(1, min(ideal_hits, len(relevances)) + 1))
+    return dcg / ideal if ideal else 0.0
 
 
 def retrieval_metrics_for_item(retrieved_ids: list[str], retrieved_doc_ids: list[str | None],
@@ -49,11 +60,16 @@ def retrieval_metrics_for_item(retrieved_ids: list[str], retrieved_doc_ids: list
             {d for d in retrieved_doc_ids if d in expected_docs and d not in expected}
         )
         denom = len(expected) + len(expected_docs)
+    relevances = [
+        1 if (cid in expected or (did is not None and did in expected_docs)) else 0
+        for cid, did in zip(retrieved_ids, retrieved_doc_ids)
+    ]
     return {
         "hit": 1.0 if rank else 0.0,
         "recall_at_k": (matched / denom) if denom else 0.0,
         "precision_at_k": (hits_at_k / len(retrieved_ids)) if retrieved_ids else 0.0,
         "reciprocal_rank": (1.0 / rank) if rank else 0.0,
+        "ndcg_at_k": round(_ndcg_at_k(relevances, denom), 6),
         "relevant_total": relevant_total,
     }
 
@@ -85,6 +101,7 @@ def aggregate(item_results: list[dict]) -> dict:
         "recall_at_k": sum(r.get("recall_at_k", 0.0) for r in item_results) / n,
         "precision_at_k": sum(r.get("precision_at_k", 0.0) for r in item_results) / n,
         "mean_reciprocal_rank": sum(r.get("reciprocal_rank", 0.0) for r in item_results) / n,
+        "mean_ndcg_at_k": sum(r.get("ndcg_at_k", 0.0) for r in item_results) / n,
         "citation_presence_rate": sum(1.0 for r in item_results if r.get("citation_present")) / n,
         "answer_context_overlap_proxy": sum(r.get("answer_context_overlap_proxy", 0.0) for r in item_results) / n,
         "answer_reference_overlap_proxy": (

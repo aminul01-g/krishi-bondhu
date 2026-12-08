@@ -1,0 +1,167 @@
+{
+  "name": "Bangladesh Agriculture — Bengali/English realistic set (v1)",
+  "description": "Realistic Bangladesh agricultural retrieval questions in Bengali, English and mixed language, with insufficient-evidence, conflicting-source, multi-document, region-specific and season-sensitive categories. Expected ids refer to the built-in starter corpus (app/intelligence/knowledge_corpus.py) for the offline ablation; in Studio, map expected ids to your own KB documents. Created mission-six 2026-12-08; expert review of reference answers is still required before treating reference answers as ground truth.",
+  "version": "2026-12-08.v1",
+  "items": [
+    {
+      "id": "bn-boro-water",
+      "question": "বোরো ধানে পানি ব্যবস্থাপনা কেমন হওয়া উচিত?",
+      "reference_answer": "বোরো ধানে কাণ্ড বৃদ্ধির সময় ৫-৭ সেমি দাঁড়ানো পানি রাখুন; পরিপক্বতার কাছাকাছি ভেজা-শুষ্ক চক্র (AWD) ব্যবহার করুন।",
+      "expected_document_ids": ["rice-boro-water"],
+      "category": "bengali",
+      "language": "bn"
+    },
+    {
+      "id": "bn-stem-borer",
+      "question": "ধানে কাণ্ড ছিদ্রকারী পোকার আক্রমণ হলে কী করব?",
+      "reference_answer": "ফেরোমোন ট্র্যাপ ব্যবহার করুন, ডিমের পরজীবী সংরক্ষণ করুন এবং প্রয়োজনে কীটনাশক দিন; অতিরিক্ত স্প্রে এড়িয়ে চলুন।",
+      "expected_document_ids": ["stem-borer"],
+      "category": "bengali",
+      "language": "bn"
+    },
+    {
+      "id": "bn-soil-health",
+      "question": "মাটির স্বাস্থ্য ও উর্বরতা বাড়াতে জৈব পদার্থ কীভাবে কাজে লাগাব?",
+      "reference_answer": "কম্পোস্ট ও জৈব সার মাটিতে মেশান, শস্য পর্যায় ও সবুজ সার ব্যবহার করুন এবং রাসায়নিক সার সুষমভাবে দিন।",
+      "expected_document_ids": ["soil-health-compost"],
+      "category": "bengali",
+      "language": "bn"
+    },
+    {
+      "id": "bn-market-sell",
+      "question": "ফসল কখন বিক্রি করব — এখন নাকি অপেক্ষা করব কীভাবে বুঝব?",
+      "reference_answer": "বাজারের দাম, সংরক্ষণ খরচ, নষ্ট হওয়ার ঝুঁকি ও নগদ প্রয়োজনের ভারসাম্য দেখে সিদ্ধান্ত নিন; সব একবারে না বেচে ভাগ করে বেচতে পারেন।",
+      "expected_document_ids": ["market-sell-hold"],
+      "category": "bengali",
+      "language": "bn"
+    },
+    {
+      "id": "bn-bph",
+      "question": "বাদামি গাছফড়িংয়ের আক্রমণে ধানের পাতা ঝলসে গেলে করণীয় কী?",
+      "reference_answer": "প্রতিরোধী জাত রোপণ করুন, অতিরিক্ত নাইট্রোজেন এড়ান, পানি নিষ্কাশন ভালো রাখুন এবং প্রাকৃতিক শত্রু (মাকড়সা, বিটল) সংরক্ষণ করুন; প্রয়োজন হলেই কীটনাশক ব্যবহার করুন।",
+      "expected_document_ids": ["brown-planthopper"],
+      "category": "bengali",
+      "language": "bn"
+    },
+    {
+      "id": "en-aman-calendar",
+      "question": "When should Aman rice be transplanted and how is urea applied in splits?",
+      "reference_answer": "Aman rice is transplanted mid-June to early August, 2-3 seedlings per hill at 20x15 cm; urea in 3 splits (basal, tillering, panicle initiation).",
+      "expected_document_ids": ["rice-aman-calendar"],
+      "category": "english",
+      "language": "en"
+    },
+    {
+      "id": "en-hopper-burn",
+      "question": "What causes hopper burn in rice and how is brown planthopper managed?",
+      "reference_answer": "Brown planthopper causes hopper burn under dense planting, excessive nitrogen and stagnant water; manage with resistant varieties, balanced fertilizer, drainage and need-based insecticide.",
+      "expected_document_ids": ["brown-planthopper"],
+      "category": "english",
+      "language": "en"
+    },
+    {
+      "id": "en-weather-use",
+      "question": "How should I use weather information when making farm decisions?",
+      "reference_answer": "Check rainfall and temperature forecasts before irrigation, spraying and harvesting; adjust operations to expected wet/dry spells.",
+      "expected_document_ids": ["weather-advisory"],
+      "category": "english",
+      "language": "en"
+    },
+    {
+      "id": "mixed-stem-borer",
+      "question": "আমার ধান ক্ষেতে stem borer এর dead heart দেখা দিয়েছে, কী ব্যবস্থা নেব?",
+      "reference_answer": "Pheromone trap দিন, egg parasitoid সংরক্ষণ করুন এবং dead-heart ৫% ছাড়ালে প্রয়োজনে কীটনাশক দিন।",
+      "expected_document_ids": ["stem-borer"],
+      "category": "mixed_language",
+      "language": "mixed"
+    },
+    {
+      "id": "mixed-boro-awd",
+      "question": "Boro season এ water management কিভাবে করবো, AWD method টা কী?",
+      "reference_answer": "Vegetative stage এ ৫-৭ সেমি পানি রাখুন; maturity এর কাছে alternate wetting and drying (AWD) করলে ১৫-৩০% পানি বাঁচে।",
+      "expected_document_ids": ["rice-boro-water"],
+      "category": "mixed_language",
+      "language": "mixed"
+    },
+    {
+      "id": "mixed-krishi-card",
+      "question": "Krishi Card থেকে input subsidy কিভাবে পাব?",
+      "reference_answer": "Krishi Card কৃষি উপকরণ ভর্তুকি ও সুবিধা পাওয়ার মাধ্যম; আবেদনের জন্য স্থানীয় কৃষি অফিসে যোগাযোগ করুন।",
+      "expected_document_ids": ["scheme-krishi-card"],
+      "category": "mixed_language",
+      "language": "mixed"
+    },
+    {
+      "id": "insufficient-coffee",
+      "question": "What is the correct carbofuran dose for coffee plants in Brazil?",
+      "reference_answer": "No reliable evidence in the knowledge base; this product/crop combination is out of scope and must not be answered from unrelated documents.",
+      "expected_document_ids": [],
+      "category": "insufficient_evidence",
+      "language": "en"
+    },
+    {
+      "id": "insufficient-fishpond-bn",
+      "question": "পুকুরে মাছের জন্য কোন সার কতটুকু দেব?",
+      "reference_answer": "জ্ঞানভান্ডারে মাছ চাষের তথ্য নেই; অনুমান করে উত্তর দেওয়া যাবে না।",
+      "expected_document_ids": [],
+      "category": "insufficient_evidence",
+      "language": "bn"
+    },
+    {
+      "id": "conflicting-fertilizer",
+      "question": "Rice fertilizer: how much urea and in how many splits — do sources agree?",
+      "reference_answer": "Sources describe urea split schedules for rice; compare the Aman calendar and balanced-fertilizer guidance and flag any divergent numeric rates for expert review rather than picking one silently.",
+      "expected_document_ids": ["rice-aman-calendar", "fertilizer-balance"],
+      "category": "conflicting_sources",
+      "language": "en"
+    },
+    {
+      "id": "multi-water-stress-irrigation",
+      "question": "How do signs of water stress relate to irrigation scheduling?",
+      "reference_answer": "Water-stress signs (leaf rolling, wilting) indicate irrigation need; schedule irrigation from soil-water balance rather than fixed dates.",
+      "expected_document_ids": ["faq-water-stress", "irrigation-schedule"],
+      "category": "multi_document",
+      "language": "en"
+    },
+    {
+      "id": "multi-pest-management",
+      "question": "What are the overall pest management approaches for rice crops?",
+      "reference_answer": "Combine resistant varieties, pheromone traps and biological control (stem borer/IPM guidance) with need-based chemical control only above thresholds.",
+      "expected_document_ids": ["stem-borer", "pest-ipm"],
+      "category": "multi_document",
+      "language": "en"
+    },
+    {
+      "id": "region-aman-rangpur",
+      "question": "রংপুর অঞ্চলের জন্য আমন ধান রোপণের উপযুক্ত সময় কোনটি?",
+      "reference_answer": "আমন ধান সাধারণত জুনের মাঝামাঝি থেকে আগস্টের শুরুতে রোপণ করা হয়; আঞ্চলিক নির্দিষ্ট সময়ের জন্য DAE/BARI আঞ্চলিক সুপারিশ দেখুন। (Starter corpus is national-level, not Rangpur-specific.)",
+      "expected_document_ids": ["rice-aman-calendar"],
+      "category": "region_specific",
+      "language": "bn"
+    },
+    {
+      "id": "season-boro-rabi",
+      "question": "Boro (Rabi season) rice irrigation — what changes compared with Aman?",
+      "reference_answer": "Boro is a Rabi-season irrigated crop planted Nov-Jan; maintain 5-7 cm standing water vegetatively and use AWD near maturity, unlike rainfed Aman.",
+      "expected_document_ids": ["rice-boro-water"],
+      "category": "season_sensitive",
+      "language": "en"
+    },
+    {
+      "id": "bn-irrigation-schedule",
+      "question": "সেচের সময়সূচী কীভাবে ঠিক করব?",
+      "reference_answer": "মাটির আর্দ্রতা অবস্থা, বৃষ্টির সম্ভাবনা ও ফসলের বৃদ্ধির ধাপ দেখে সেচ নির্ধারণ করুন; স্থির তারিখের বদলে মাটির পানি ভারসাম্য ব্যবহার করুন।",
+      "expected_document_ids": ["irrigation-schedule"],
+      "category": "bengali",
+      "language": "bn"
+    },
+    {
+      "id": "en-yield-estimation",
+      "question": "How can I estimate crop yield for planning?",
+      "reference_answer": "Estimate yield from plant stand, panicle/fruit counts and sampled plots, then compare with previous seasons; treat estimates as ranges, not guarantees.",
+      "expected_document_ids": ["yield-estimation"],
+      "category": "english",
+      "language": "en"
+    }
+  ]
+}

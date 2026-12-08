@@ -102,6 +102,51 @@ async def create_dataset(body: DatasetCreate, ws_role=Depends(resolve_workspace)
     return serialize_dataset(d, 0)
 
 
+@router.post("/evaluation-datasets/seed-bengali-agriculture", status_code=201)
+async def seed_bengali_dataset(ws_role=Depends(resolve_workspace), db: AsyncSession = Depends(get_db)):
+    """Seed the bundled realistic BD-agriculture dataset into this workspace.
+
+    Idempotent by dataset name: seeding twice returns the existing dataset
+    with ``already_seeded=true`` instead of duplicating items.
+    """
+    from app.rag.eval_dataset import load_bengali_dataset
+
+    ws, role, _ = ws_role
+    if role == "viewer":
+        raise HTTPException(status_code=404, detail="Workspace not found")
+    data = load_bengali_dataset()
+    existing = (await db.execute(
+        select(EvaluationDataset).where(
+            EvaluationDataset.workspace_id == ws.id, EvaluationDataset.name == data["name"]
+        )
+    )).scalars().first()
+    if existing is not None:
+        return {**serialize_dataset(existing, await _item_count(db, ws.id, existing.id)),
+                "already_seeded": True, "seeded_items": 0}
+    dataset = EvaluationDataset(workspace_id=ws.id, name=data["name"], description=data.get("description"))
+    db.add(dataset)
+    await db.flush()
+    for item in data["items"]:
+        db.add(EvaluationItem(
+            workspace_id=ws.id,
+            dataset_id=dataset.id,
+            question=item["question"],
+            reference_answer=item.get("reference_answer"),
+            expected_document_ids=item.get("expected_document_ids") or [],
+            expected_chunk_ids=[],
+            item_metadata={
+                "seed_id": item.get("id"),
+                "category": item.get("category"),
+                "language": item.get("language"),
+                "dataset_version": data.get("version"),
+            },
+        ))
+    await db.commit()
+    await db.refresh(dataset)
+    return {**serialize_dataset(dataset, len(data["items"])),
+            "already_seeded": False, "seeded_items": len(data["items"])}
+
+
 @router.delete("/evaluation-datasets/{dataset_id}")
 async def delete_dataset(dataset_id: str, ws_role=Depends(resolve_workspace), db: AsyncSession = Depends(get_db)):
     ws, role, _ = ws_role

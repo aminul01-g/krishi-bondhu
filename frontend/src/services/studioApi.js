@@ -118,6 +118,7 @@ export const studioApi = {
   reindexDocument: (docId) => studioRequest('POST', `/api/documents/${docId}/reindex`),
   reviewDocument: (docId, review_status, review_note) => studioRequest('PATCH', `/api/documents/${docId}/review`, { body: { review_status, review_note } }),
   deleteDocument: (docId) => studioRequest('DELETE', `/api/documents/${docId}`),
+  kbIntelligence: (kbId) => studioRequest('GET', `/api/knowledge-bases/${kbId}/intelligence`),
 
   // Farmer feedback (knowledge loop)
   listFeedback: (params = '') => studioRequest('GET', `/api/feedback${params}`),
@@ -148,6 +149,7 @@ export const studioApi = {
   // Evaluations
   listDatasets: () => studioRequest('GET', '/api/evaluation-datasets'),
   createDataset: (name, description) => studioRequest('POST', '/api/evaluation-datasets', { body: { name, description } }),
+  seedBengaliDataset: () => studioRequest('POST', '/api/evaluation-datasets/seed-bengali-agriculture'),
   listItems: (datasetId) => studioRequest('GET', `/api/evaluation-datasets/${datasetId}/items?page_size=100`),
   createItem: (datasetId, body) => studioRequest('POST', `/api/evaluation-datasets/${datasetId}/items`, { body }),
   createRun: (datasetId, body) => studioRequest('POST', `/api/evaluation-datasets/${datasetId}/runs`, { body }),
