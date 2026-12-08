@@ -50,6 +50,14 @@
 - **Fix:** Poll `reload()` every 3 s only while at least one run is `pending|running|queued` (`EvaluationsPage.jsx`).
 - **Retest:** Live: started a second run; list auto-flipped to a second `completed` badge within one poll cycle (≤3 s) with no manual reload; NDCG metric label visible. Screenshot `local-evaluation-run.png`.
 
+## B-07 — PR #22 dependency conflicts with `main` (crewai pin + pydantic arg schemas)
+
+- **Scenario:** Opening PR `mission/innovation-six → main` (#22) conflicted in `backend/requirements.txt` and `backend/requirements-lock.txt`: this branch pins `crewai>=1.0,<2` (code targets the 1.x API), `main` pins `crewai==0.28.8` with a CI-proven pin set (P1 tool-bound agents + py3.11 CI fixes landed on `main` independently).
+- **Resolution (evidence-based, not coin-flip):** merged `main` locally. Its `config/agent_llm.py` is forward-compatible (tries `crewai.llms.base_llm`, falls back for 0.28.8) and this branch never touched the agent files, so P1's tool-bound agents auto-merged cleanly. Kept CrewAI 1.x: `requirements.txt` takes main's pins with `crewai>=1.0,<2`, `agents/tools.py` imports `BaseTool` from `crewai.tools` on 1.x (crewai_tools fallback kept), and `requirements-lock.txt` stays this branch's (it matches the merged `pyproject.toml`, which main never changed; a regenerated lock churned 652 lines of untested bumps).
+- **CI failure 1 (resolver):** main's pins (`aiofiles==25.1`, `pydantic-settings==2.14`, `openai==1.109.1`, `python-dotenv==1.0.0`, langchain 0.1.x block) cannot resolve with any CrewAI 1.x. Aligned to venv-proven versions (`aiofiles==24.1.0`, `pydantic-settings==2.16.4`, `openai==2.54.0`, `python-dotenv==1.2.4`, langchain-core 1.9.2 block, `google-generativeai==0.8.6`, `protobuf==5.29.6`); verified with `uv pip compile requirements.txt`.
+- **CI failure 2 (collection):** `MarketPriceArgs has no attribute 'model_fields'` — main's `tools.py` defined tool-arg models with `pydantic.v1` (correct for crewai-tools 0.1.6 on 0.28.8); CrewAI 1.x expects v2 models. Tied the arg-model import to the same branch as the BaseTool import (v2 on 1.x, v1 on legacy).
+- **Retest:** local imports + 233 backend tests pass; GitHub CI on PR #22 fully green — frontend, lint, security-scan, test (3m22s, py3.11), and the Docker **build** job (7m59s). This also upgrades the earlier "Docker unverified" note: the Docker build path is now CI-verified (runtime compose smoke still not run).
+
 ## Known unfixed issues carried forward
 
 See `TECHNICAL_DEBT.md` D1–D18 (live-provider verification, vision field validation, synthetic yield model, `main.py` monolith, DualPath, etc.). None were hidden; none were introduced by mission six except as documented trade-offs.
