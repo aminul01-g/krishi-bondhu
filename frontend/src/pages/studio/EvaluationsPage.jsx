@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { studioApi } from '../../services/studioApi';
 import { btnCls, btnGhostCls, Card, EmptyState, ErrorBox, Field, inputCls, PageHeader, StatusBadge, useStudioData } from './ui';
 
@@ -14,6 +14,16 @@ export default function EvaluationsPage() {
   const [items, setItems] = useState([]);
   const [itemForm, setItemForm] = useState({ question: '', reference_answer: '', expected_document_ids: '' });
   const [runForm, setRunForm] = useState({ rag_config_id: '' });
+
+  // B-06 (found in live local testing): runs execute async in the worker;
+  // without polling the list kept showing "running" long after completion.
+  // Poll only while at least one run is active.
+  const hasActiveRun = (data?.runs || []).some((r) => ['pending', 'running', 'queued'].includes(r.status));
+  useEffect(() => {
+    if (!hasActiveRun) return undefined;
+    const id = setInterval(() => { reload(); }, 3000);
+    return () => clearInterval(id);
+  }, [hasActiveRun, reload]);
 
   const guard = async (fn) => {
     setBusy(true); setFormError('');
@@ -49,6 +59,10 @@ export default function EvaluationsPage() {
             <input required className={inputCls} value={datasetName} onChange={(e) => setDatasetName(e.target.value)} placeholder="New dataset name" />
             <button className={btnCls} disabled={busy}>Create</button>
           </form>
+          <button type="button" className={`${btnGhostCls} mb-3 w-full`} disabled={busy}
+            onClick={() => guard(async () => { await studioApi.seedBengaliDataset(); })}>
+            Seed Bengali/English Bangladesh agriculture dataset (20 realistic items)
+          </button>
           {(data?.datasets || []).map((d) => (
             <button key={d.id} type="button" onClick={() => loadItems(d.id)} className={`mb-1 block w-full rounded-lg px-3 py-2 text-left text-sm ${selectedDataset === d.id ? 'bg-emerald-50 font-semibold dark:bg-emerald-950' : 'hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
               {d.name} <span className="text-slate-400">· {d.item_count ?? 0} items</span>
@@ -92,7 +106,7 @@ export default function EvaluationsPage() {
             {r.error && <p className="mt-1 text-sm text-red-600">{r.error}</p>}
             {r.metrics && (
               <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm md:grid-cols-4">
-                {['retrieval_hit_rate', 'recall_at_k', 'precision_at_k', 'mean_reciprocal_rank', 'citation_presence_rate', 'answer_context_overlap_proxy', 'answer_reference_overlap_proxy', 'avg_latency_ms'].map((k) => (
+                {['retrieval_hit_rate', 'recall_at_k', 'precision_at_k', 'mean_reciprocal_rank', 'mean_ndcg_at_k', 'citation_presence_rate', 'answer_context_overlap_proxy', 'answer_reference_overlap_proxy', 'avg_latency_ms'].map((k) => (
                   <p key={k}>{k}: <span className="font-medium">{typeof r.metrics[k] === 'number' ? r.metrics[k].toFixed(4) : (r.metrics[k] ?? '—')}</span></p>
                 ))}
                 <p>tokens reported: {r.metrics.total_prompt_tokens_reported ?? 'none reported'}</p>
