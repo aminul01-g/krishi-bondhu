@@ -10,6 +10,7 @@ class User(Base):
     username = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     external_id = Column(String, unique=True, index=True)  # farmer id from frontend
+    intent = Column(String, nullable=True, index=True)  # farmer|builder|organization (null = not chosen yet)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 class Conversation(Base):
@@ -145,3 +146,4 @@ from . import community_models  # noqa: F401
 from . import marketplace_models  # noqa: F401
 from . import emergency_models  # noqa: F401
 from . import production_models  # noqa: F401
+from . import platform_models  # noqa: F401

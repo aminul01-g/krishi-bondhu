@@ -24,10 +24,17 @@ class IrrigationScheduleDay(BaseModel):
     amount_mm: float
     reason: str
 
+class RainForecastDay(BaseModel):
+    probability: float = 0.5
+    amount_mm: float = 0.0
+
 class WaterAdviceRequest(BaseModel):
     lat: float
     lon: float
     crop: str = "Rice"
+    # Optional forecast: when absent the optimiser assumes no rain, exactly as
+    # the existing schedule does. It never invents rainfall.
+    rain_forecast: List[RainForecastDay] = []
 
 class WaterAdviceResponse(BaseModel):
     crop: str
@@ -37,6 +44,7 @@ class WaterAdviceResponse(BaseModel):
     advice: str
     irrigation_schedule: List[IrrigationScheduleDay]
     log_id: str
+    optimized_plan: Optional[Dict[str, Any]] = None
 
 @router.post("/advice", response_model=WaterAdviceResponse)
 async def get_irrigation_advice(
@@ -81,6 +89,24 @@ async def get_irrigation_advice(
         # Save to DB - Use the actual moisture index from water balance
         moisture_index = water_balance.get("moisture_index", 0.0)
 
+        # Water-minimising 7-day plan (exact DP, stdlib only). It never exceeds
+        # the MAD stress threshold and, unlike the day-by-day schedule, accounts
+        # for forecast rain when one is supplied.
+        from app.services.irrigation_optimizer import OptimizerInput, RainDay, optimize_irrigation
+        optimized_plan = None
+        try:
+            plan = optimize_irrigation(
+                OptimizerInput(
+                    etc_mm=(float(water_balance.get("crop_evapotranspiration_mm", 5.0)),) * 7,
+                    awc_mm=float(water_balance.get("available_water_capacity_mm", 90.0)),
+                    initial_depletion_mm=float(water_balance.get("current_depletion_mm", 0.0)),
+                    rain=tuple(RainDay(d.probability, d.amount_mm) for d in request.rain_forecast),
+                )
+            )
+            optimized_plan = plan.to_dict()
+        except ValueError as exc:
+            logger.warning("Irrigation optimiser rejected inputs: %s", exc)
+
         new_log = IrrigationLog(
             id=str(uuid.uuid4()),
             user_id=current_user.external_id,
@@ -98,7 +124,8 @@ async def get_irrigation_advice(
             current_rainfall_mm=water_balance.get("rainfall_mm", 0.0),
             advice=advice,
             irrigation_schedule=water_balance.get("irrigation_schedule", []),
-            log_id=new_log.id
+            log_id=new_log.id,
+            optimized_plan=optimized_plan
         )
 
     except Exception as e:

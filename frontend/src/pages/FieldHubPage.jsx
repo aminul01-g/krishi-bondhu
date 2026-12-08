@@ -4,6 +4,7 @@ import { useEmergencyQueue } from '../hooks/useEmergencyQueue';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { getDealers, getListings } from '../services/api';
 import { Spinner, EmptyState } from '../components/shared/LoadingStates';
+import { Alert, Calendar, Droplet, Notebook, Sprout } from '../components/ui/Icons.jsx';
 import {
   getCropEmoji,
   toBengaliNumerals,
@@ -49,12 +50,11 @@ function formatCoord(v) {
 /* ───────────────────────── Quick farm tools ───────────────────────── */
 
 const FIELD_CARDS = [
-  { emoji: '💧', labelBn: 'সেচ', path: '/app/water' },
-  { emoji: '🌱', labelBn: 'মাটি', path: '/app/soil' },
-  { emoji: '🚨', labelBn: 'জরুরি', path: '/app/emergency', badgeKey: 'emergency' },
-  { emoji: '📒', labelBn: 'ডায়েরি', path: '/app/diary' },
-  { emoji: '📅', labelBn: 'পরিকল্পনা', path: '/app/planner' },
-  { emoji: '♻️', labelBn: 'টেকসই', path: '/app/sustainability' },
+  { icon: Droplet, labelBn: 'সেচ', path: '/app/water' },
+  { icon: Sprout, labelBn: 'মাটি', path: '/app/soil' },
+  { icon: Alert, labelBn: 'জরুরি', path: '/app/emergency', badgeKey: 'emergency' },
+  { icon: Notebook, labelBn: 'ডায়েরি', path: '/app/diary' },
+  { icon: Calendar, labelBn: 'পরিকল্পনা', path: '/app/planner' },
 ];
 
 /* ───────────────────────── Radial coordinate plot ─────────────────────────
@@ -114,7 +114,6 @@ function DealerMap({ origin, dealers }) {
   // Initialise the map ONCE. The Leaflet global is loaded by a <script> tag in
   // index.html (render-blocking, in <head>), so it is available by the time
   // this component mounts. We guard anyway in case the CDN was unreachable.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const L = typeof window !== 'undefined' ? window.L : undefined;
     if (!containerRef.current) return;
@@ -277,7 +276,7 @@ function ManualCoordForm({ lat, lon, setLat, setLon, onSubmit, onRetryGps, retry
       <div className="mt-3 flex items-center gap-3">
         <button
           type="button" onClick={onSubmit}
-          className="rounded-btn bg-primary px-4 py-2 text-sm font-semibold text-white shadow-card hover:bg-primary-light active:scale-95 transition"
+          className="rounded-btn bg-primary px-4 py-2 text-sm font-semibold text-white shadow-card hover:bg-primary-700 active:scale-95 transition"
         >
           অবস্থান সেট করুন
         </button>
@@ -633,8 +632,8 @@ export default function FieldHubPage() {
                     {badge}
                   </span>
                 )}
-                <span style={{ fontSize: '2rem', lineHeight: 1 }} aria-hidden="true">
-                  {card.emoji}
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-50 text-primary-dark" aria-hidden="true">
+                  <card.icon size={22} />
                 </span>
                 <span className="text-sm font-semibold text-text-primary text-center leading-snug">
                   {card.labelBn}

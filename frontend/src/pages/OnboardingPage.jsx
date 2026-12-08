@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { register, login, upsertFarmerProfile } from '../services/api';
 import { Spinner } from '../components/shared/LoadingStates';
 import { LanguageSwitcher } from '../components/shared/LanguageSwitcher';
+import { Bot, Sprout, Users } from '../components/ui/Icons.jsx';
 import {
   DISTRICTS, COMMON_CROPS, EXPERIENCE_OPTIONS,
   LAND_MIN, LAND_MAX, LAND_STEP, toBengaliNumerals,
@@ -58,6 +59,7 @@ export default function OnboardingPage() {
   const [landArea, setLandArea] = useState(5);
   const [experience, setExperience] = useState('');
 
+  const [intent, setIntent] = useState('farmer');
   const [pendingToken, setPendingToken] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -77,8 +79,15 @@ export default function OnboardingPage() {
     if (password.length < MIN_PASSWORD) { setError(t('onboarding.password_too_short')); return; }
     setLoading(true);
     try {
-      await register(username.trim(), password);
+      await register(username.trim(), password, intent);
       const data = await login(username.trim(), password);
+      // Builders/organisations skip the farmer-profile steps entirely —
+      // forcing crops/district on them was pure friction.
+      if (intent !== 'farmer') {
+        loginUser(data.access_token);
+        navigate(intent === 'builder' ? '/studio' : '/app/dashboard', { replace: true });
+        return;
+      }
       setPendingToken(data.access_token);
       setStep(2);
     } catch (err) {
@@ -184,7 +193,11 @@ export default function OnboardingPage() {
       {/* ── Form panel ── */}
       <main className="flex flex-col min-h-screen md:min-h-0">
         <header className="flex items-center justify-between px-4 py-3 md:justify-end">
-          <button onClick={() => navigate('/')} className="text-primary font-medium text-sm md:hidden">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary md:hidden"
+          >
             ← {t('common.back')}
           </button>
           <LanguageSwitcher compact />
@@ -192,6 +205,31 @@ export default function OnboardingPage() {
 
         <div className="flex-1 flex items-center justify-center px-6 pb-10">
           <div className="w-full max-w-sm animate-fade-up">
+            {!isLogin && step === 1 && (
+              <div className="mb-5" role="radiogroup" aria-label={t('onboarding.intent_title')}>
+                <p className="text-sm font-bold text-text-primary mb-1">{t('onboarding.intent_title')}</p>
+                <p className="text-xs text-text-secondary mb-3">{t('onboarding.intent_subtitle')}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { key: 'farmer', Icon: Sprout, labelKey: 'onboarding.intent_farmer' },
+                    { key: 'builder', Icon: Bot, labelKey: 'onboarding.intent_builder' },
+                    { key: 'organization', Icon: Users, labelKey: 'onboarding.intent_org' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={intent === opt.key}
+                      onClick={() => setIntent(opt.key)}
+                      className={`rounded-xl border-2 px-2 py-3 text-center ${intent === opt.key ? 'border-primary bg-primary/5' : 'border-border bg-surface'}`}
+                    >
+                      <span className="mb-1 flex justify-center text-primary-dark" aria-hidden="true"><opt.Icon size={20} /></span>
+                      <span className="block text-xs font-bold text-text-primary">{t(opt.labelKey)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {isLogin ? (
               <LoginView {...sharedFormProps} onSubmit={handleLogin} switchMode={switchMode} />
             ) : (
@@ -239,7 +277,7 @@ function PasswordField({ t, value, onChange, showPassword, setShowPassword, auto
         <button
           type="button"
           onClick={() => setShowPassword((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-primary hover:text-primary-dark"
+          className="absolute right-1 top-1/2 flex min-h-11 -translate-y-1/2 items-center px-2 text-xs font-semibold text-primary hover:text-primary-dark"
         >
           {showPassword ? t('onboarding.hide_password') : t('onboarding.show_password')}
         </button>
@@ -277,8 +315,9 @@ function LoginView({ t, username, password, setUsername, setPassword, showPasswo
   return (
     <>
       <div className="text-center mb-8">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-accent
-                        flex items-center justify-center text-3xl shadow-card">🌾</div>
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-white shadow-card">
+          <Sprout size={30} aria-hidden="true" />
+        </div>
         <h1 className="text-2xl font-bold text-primary-dark">{t('onboarding.welcome_back')}</h1>
         <p className="text-text-secondary text-sm mt-1">{t('onboarding.login_subtitle')}</p>
       </div>
@@ -455,7 +494,7 @@ function ModeSwitch({ isLogin, onClick, t }) {
   return (
     <p className="text-center text-sm text-text-secondary mt-6">
       {isLogin ? t('onboarding.no_account') : t('onboarding.has_account')}{' '}
-      <button onClick={onClick} className="text-primary font-semibold hover:underline">
+      <button type="button" onClick={onClick} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary hover:underline">
         {isLogin ? t('onboarding.register') : t('onboarding.login_title')}
       </button>
     </p>

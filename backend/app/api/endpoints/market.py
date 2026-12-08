@@ -6,7 +6,6 @@ from app.db import get_db_session
 from app.services.market_service import MarketService
 from app.core.dependencies import get_current_user
 from app.models.db_models import User
-from app.crews.krishi_crew import MarketAnalysisCrew
 import logging
 
 router = APIRouter()
@@ -56,40 +55,43 @@ async def get_market_advice(
 
         gps_data = {"lat": lat, "lon": lon} if lat is not None and lon is not None else None
 
-        # Use the specialized MarketAnalysisCrew
-        from crewai import Task
-        from app.agents.market_advisor import market_advisor
+        # Use the unified intelligence layer (workspace model when configured,
+        # real market/weather tools, safety guard) instead of a CrewAI crew
+        # bound to the legacy env LLM. Previously a farmer with a configured
+        # AI connection still received "LLM provider is not configured".
+        from app.intelligence import IntelligenceOrchestrator
 
-        market_task = Task(
-            description=f"Provide a detailed market analysis and selling advice for {crop}. Use current prices and 7-day predictions.",
-            expected_output="A markdown formatted market intelligence report with top 3 mandis, predicted trend, and clear advice on whether to sell or hold.",
-            agent=market_advisor
+        orch = IntelligenceOrchestrator()
+        orch_result = await orch.respond(
+            session,
+            message=(
+                f"Provide a short market analysis and selling advice for {crop}. "
+                "Use current prices and the 7-day trend when available. "
+                "Say clearly when data is simulated or unavailable."
+            ),
+            user_id_int=current_user.id,
+            external_id=current_user.external_id,
+            gps=gps_data,
+            language="bn",
         )
-
-        crew_obj = MarketAnalysisCrew()
-        crew = crew_obj.create_crew(tasks=[market_task])
-
-        inputs = {
-            "crop": crop,
-            "gps": gps_data,
-            "user_id": current_user.external_id
-        }
-
-        import asyncio
-        result = await asyncio.to_thread(crew.kickoff, inputs=inputs)
-        advice_text = str(result)
+        advice_text = orch_result.answer
 
         # Fetch price trend data including history and forecast arrays
         prediction = None
         try:
             prices_data = await market_service.get_current_prices(crop, lat, lon)
             prediction = await market_service.predict_price_trend(crop, session)
-            await market_service.save_prices_to_db(session, {
-                "crop": crop,
-                "current_prices": prices_data.get("current_prices", []),
-                "prediction_7day": prediction.get("predicted_7day"),
-                "trend": prediction.get("trend")
-            })
+            # Only real observations belong in the history table. Persisting
+            # simulated prices laundered them into "real mandi data" later.
+            if prices_data.get("simulated", True):
+                logger.info("Skipping persistence of simulated market prices for %s", crop)
+            else:
+                await market_service.save_prices_to_db(session, {
+                    "crop": crop,
+                    "current_prices": prices_data.get("current_prices", []),
+                    "prediction_7day": prediction.get("predicted_7day"),
+                    "trend": prediction.get("trend")
+                })
         except Exception as e:
             logger.warning(f"Failed to persist market prices (db/redis error): {e}")
 

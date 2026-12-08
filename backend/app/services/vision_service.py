@@ -46,21 +46,48 @@ class VisionService:
         self.groq_api_key: str = os.getenv("GROQ_API_KEY", "").strip()
 
     def analyze_image(self, image_path: str, task: str = "disease") -> str:
+        return self.analyze_image_structured(image_path, task)["findings"]
+
+    def analyze_image_structured(self, image_path: str, task: str = "disease") -> Dict:
+        """Quality-gated analysis: photo quality first, model tiers second.
+
+        Returns {quality, findings, task, degraded, analysis_recommended}.
+        ``findings`` is the farmer-facing text (quality problems are stated
+        first, never hidden); photos no model can use are not analyzed at
+        all — the farmer is asked for a retake instead of a guess.
+        """
+        from app.services.image_quality import assess_image_quality
+
+        quality = assess_image_quality(image_path)
         if not image_path or not os.path.exists(image_path):
-            return "No valid image provided to analyze."
+            return {"quality": quality, "findings": "No valid image provided to analyze.",
+                    "task": task, "degraded": True, "analysis_recommended": False}
+        if not quality["analysis_recommended"]:
+            advice = " ".join(quality["advice"]) or "Please retake the photo."
+            return {
+                "quality": quality,
+                "findings": f"Image quality problem ({', '.join(quality['issues'])}): {advice} "
+                            "No diagnosis was made from this photo.",
+                "task": task, "degraded": True, "analysis_recommended": False,
+            }
         result = self._tier1_huggingface(image_path, task)
-        if result:
-            return result
-        result = self._tier2_groq_vision(image_path, task)
-        if result:
-            return result
-        logger.warning(f"[VisionService] All tiers failed for task='{task}'. Offline fallback.")
-        # Honestly label this as degraded/offline output — never present it as a
-        # confirmed diagnosis (the strings in OFFLINE_RESPONSES are static fallbacks).
-        return (
-            "⚠️ Offline/degraded mode — not a confirmed diagnosis: "
-            + OFFLINE_RESPONSES.get(task, OFFLINE_RESPONSES["disease"])
-        )
+        degraded = False
+        if not result:
+            result = self._tier2_groq_vision(image_path, task)
+        if not result:
+            logger.warning(f"[VisionService] All tiers failed for task='{task}'. Offline fallback.")
+            # Honestly label this as degraded/offline output — never present it as a
+            # confirmed diagnosis (the strings in OFFLINE_RESPONSES are static fallbacks).
+            result = (
+                "⚠️ Offline/degraded mode — not a confirmed diagnosis: "
+                + OFFLINE_RESPONSES.get(task, OFFLINE_RESPONSES["disease"])
+            )
+            degraded = True
+        if quality["issues"]:  # e.g. blurry: analyzed, but the caveat leads
+            result = ("⚠️ Photo quality warning (" + ", ".join(quality["issues"]) + "): "
+                      + " ".join(quality["advice"]) + "\n" + result)
+        return {"quality": quality, "findings": result, "task": task,
+                "degraded": degraded, "analysis_recommended": True}
 
     def assess_damage(self, image_path: str, crop_type: str = "general") -> str:
         if not image_path or not os.path.exists(image_path):

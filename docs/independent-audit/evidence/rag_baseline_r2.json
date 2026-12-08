@@ -1,0 +1,3209 @@
+{
+  "embedder": "hashing-64 (mock, lexical)",
+  "chunking": {
+    "fixed@400": {
+      "chunk_count": 10,
+      "dense": {
+        "hit_rate_at_3": 0.6667,
+        "mrr": 0.6111,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea deep placement",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "aman calendar",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "rice blast",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 2,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "sell or hold paddy",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "awd irrigation",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "sell or hold paddy",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "urea splits"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.8889,
+        "mrr": 0.7222,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": 2,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea splits",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "aman calendar",
+              null
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "soil ph",
+              null
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 2,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "sell or hold paddy",
+              "rice blast",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "sell or hold paddy",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "sell or hold paddy",
+              null
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              "awd irrigation"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.8889,
+        "mrr": 0.7037,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": 3,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea deep placement",
+              "urea splits"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "aman calendar",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 2,
+            "top_sections": [
+              "soil ph",
+              "aman calendar",
+              null
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 2,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "sell or hold paddy",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "sell or hold paddy",
+              null
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "urea splits"
+            ]
+          }
+        ]
+      }
+    },
+    "fixed@1000": {
+      "chunk_count": 4,
+      "dense": {
+        "hit_rate_at_3": 0.3333,
+        "mrr": 0.3333,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "aman calendar",
+              null
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              null,
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.3333,
+        "mrr": 0.3333,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "aman calendar",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "aman calendar",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "aman calendar",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "aman calendar",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              null,
+              "stem borer"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "aman calendar",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.3333,
+        "mrr": 0.3333,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              null,
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              null,
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      }
+    },
+    "recursive@400": {
+      "chunk_count": 13,
+      "dense": {
+        "hit_rate_at_3": 0.7778,
+        "mrr": 0.7037,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea deep placement",
+              null
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              null,
+              null
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              null,
+              "urea splits"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 3,
+            "top_sections": [
+              null,
+              null,
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "soil ph",
+              null
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              "awd irrigation"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.8889,
+        "mrr": 0.8333,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": 2,
+            "top_sections": [
+              null,
+              "urea splits",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              null,
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "urea deep placement",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              "urea splits"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "aman calendar",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "urea splits",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              null
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 1.0,
+        "mrr": 0.8704,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": 3,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea deep placement",
+              "urea splits"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              null,
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 2,
+            "top_sections": [
+              "sell or hold paddy",
+              "aman calendar",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea splits",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "soil ph",
+              null
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              "awd irrigation"
+            ]
+          }
+        ]
+      }
+    },
+    "recursive@1000": {
+      "chunk_count": 4,
+      "dense": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.3889,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "soil ph",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "soil ph",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 2,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "soil ph",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.4444,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "awd irrigation",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "sell or hold paddy",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "awd irrigation",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "awd irrigation",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "awd irrigation",
+              "soil ph"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.4444,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "soil ph",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      }
+    },
+    "paragraph@400": {
+      "chunk_count": 12,
+      "dense": {
+        "hit_rate_at_3": 0.7778,
+        "mrr": 0.6481,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea deep placement",
+              null
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              null,
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              null,
+              "urea splits"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 3,
+            "top_sections": [
+              null,
+              "urea splits",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "soil ph",
+              null
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              null,
+              "rice blast",
+              null
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.8889,
+        "mrr": 0.8889,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": 1,
+            "top_sections": [
+              "urea splits",
+              null,
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "aman calendar",
+              null
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              null,
+              "urea splits"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              "urea splits"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              null,
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              null,
+              "urea splits"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              null
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.7778,
+        "mrr": 0.7222,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea deep placement",
+              null
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "sell or hold paddy",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              null,
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              null,
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "urea splits",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              null,
+              "soil ph"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              null,
+              "rice blast",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "paragraph@1000": {
+      "chunk_count": 4,
+      "dense": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.3889,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "soil ph",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "soil ph",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 2,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "soil ph",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.4444,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "awd irrigation",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "sell or hold paddy",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "awd irrigation",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "awd irrigation",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "awd irrigation",
+              "soil ph"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.4444,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "sell or hold paddy",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "soil ph",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "sell or hold paddy",
+              "stem borer",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      }
+    },
+    "sentence@400": {
+      "chunk_count": 10,
+      "dense": {
+        "hit_rate_at_3": 0.7778,
+        "mrr": 0.7222,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "urea deep placement",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "urea deep placement",
+              "sell or hold paddy",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "awd irrigation",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": null,
+            "top_sections": [
+              "soil ph",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "rice blast",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "soil ph",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "awd irrigation",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "urea deep placement",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "urea splits",
+              "rice blast",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.7778,
+        "mrr": 0.7778,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "urea deep placement",
+              "urea deep placement",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "awd irrigation",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "urea deep placement",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "rice blast",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "sell or hold paddy",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "soil ph",
+              "urea deep placement"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "urea deep placement",
+              "urea splits"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "urea splits",
+              "awd irrigation"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.8889,
+        "mrr": 0.7593,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "urea deep placement",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "urea deep placement",
+              "urea deep placement",
+              "sell or hold paddy"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": 1,
+            "top_sections": [
+              "awd irrigation",
+              "awd irrigation",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 3,
+            "top_sections": [
+              "soil ph",
+              "awd irrigation",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": 1,
+            "top_sections": [
+              "soil ph",
+              "rice blast",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "sell or hold paddy",
+              "soil ph"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": 1,
+            "top_sections": [
+              "sell or hold paddy",
+              "awd irrigation",
+              "urea splits"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": 1,
+            "top_sections": [
+              "urea deep placement",
+              "urea deep placement",
+              "awd irrigation"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "urea splits",
+              "rice blast",
+              "sell or hold paddy"
+            ]
+          }
+        ]
+      }
+    },
+    "sentence@1000": {
+      "chunk_count": 4,
+      "dense": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.3333,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              null,
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "aman calendar",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              null,
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              "aman calendar"
+            ]
+          }
+        ]
+      },
+      "bm25": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.3704,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              "aman calendar",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": null,
+            "top_sections": [
+              "stem borer",
+              "aman calendar",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 1,
+            "top_sections": [
+              "rice blast",
+              "aman calendar",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              "aman calendar",
+              "stem borer"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              null,
+              "stem borer"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 3,
+            "top_sections": [
+              "stem borer",
+              "aman calendar",
+              "rice blast"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "hit_rate_at_3": 0.4444,
+        "mrr": 0.3333,
+        "queries": [
+          {
+            "query": "pheromone traps dead hearts stem borer",
+            "expected_section": "stem borer",
+            "rank": 1,
+            "top_sections": [
+              "stem borer",
+              null,
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when and how to split urea nitrogen doses",
+            "expected_section": "urea splits",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "save irrigation water wetting drying rice field",
+            "expected_section": "awd irrigation",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "when is Aman rice transplanted and harvested",
+            "expected_section": "aman calendar",
+            "rank": 1,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              "rice blast"
+            ]
+          },
+          {
+            "query": "acidic soil lime pH rice field correction",
+            "expected_section": "soil ph",
+            "rank": null,
+            "top_sections": [
+              "aman calendar",
+              "stem borer",
+              null
+            ]
+          },
+          {
+            "query": "spindle shaped leaf spots blast disease cool nights",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "aman calendar",
+              "rice blast",
+              null
+            ]
+          },
+          {
+            "query": "should farmer hold paddy for better price after harvest",
+            "expected_section": "sell or hold paddy",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              "stem borer",
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "bury urea briquettes deep puddled rice efficiency",
+            "expected_section": "urea deep placement",
+            "rank": null,
+            "top_sections": [
+              "rice blast",
+              null,
+              "aman calendar"
+            ]
+          },
+          {
+            "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+            "expected_section": "rice blast",
+            "rank": 2,
+            "top_sections": [
+              "stem borer",
+              "rice blast",
+              "aman calendar"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "semantic_minilm_recursive@400": {
+    "model": "paraphrase-multilingual-MiniLM-L12-v2 (ONNX via fastembed)",
+    "chunk_count": 13,
+    "dense": {
+      "hit_rate_at_3": 0.8889,
+      "mrr": 0.8889,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            "rice blast"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": null,
+          "top_sections": [
+            null,
+            "urea deep placement",
+            null
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "urea deep placement",
+            null
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": 1,
+          "top_sections": [
+            "aman calendar",
+            "soil ph",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            null
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "stem borer",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            null,
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": 1,
+          "top_sections": [
+            "urea deep placement",
+            "awd irrigation",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "stem borer",
+            "urea splits"
+          ]
+        }
+      ]
+    },
+    "bm25": {
+      "hit_rate_at_3": 0.8889,
+      "mrr": 0.8889,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            null
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": 1,
+          "top_sections": [
+            "urea splits",
+            null,
+            "urea deep placement"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            null,
+            "urea deep placement"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": 1,
+          "top_sections": [
+            "aman calendar",
+            "urea deep placement",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            null,
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "stem borer",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "soil ph",
+            "aman calendar"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": 1,
+          "top_sections": [
+            "urea deep placement",
+            "urea splits",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            null
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "hit_rate_at_3": 1.0,
+      "mrr": 0.9444,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            "rice blast"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": 2,
+          "top_sections": [
+            null,
+            "urea splits",
+            "urea deep placement"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "urea deep placement",
+            null
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": 1,
+          "top_sections": [
+            "aman calendar",
+            "soil ph",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            null
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "stem borer",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "soil ph",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": 1,
+          "top_sections": [
+            "urea deep placement",
+            "awd irrigation",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "stem borer",
+            "urea splits"
+          ]
+        }
+      ]
+    }
+  },
+  "semantic_minilm_recursive@600": {
+    "model": "paraphrase-multilingual-MiniLM-L12-v2 (ONNX via fastembed)",
+    "chunk_count": 8,
+    "dense": {
+      "hit_rate_at_3": 1.0,
+      "mrr": 0.8704,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": 1,
+          "top_sections": [
+            "urea splits",
+            "urea deep placement",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "aman calendar",
+            "urea deep placement"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": 2,
+          "top_sections": [
+            "soil ph",
+            "aman calendar",
+            "rice blast"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "rice blast",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "aman calendar",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "urea deep placement",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": 1,
+          "top_sections": [
+            "urea deep placement",
+            "soil ph",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": 3,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "rice blast"
+          ]
+        }
+      ]
+    },
+    "bm25": {
+      "hit_rate_at_3": 0.8889,
+      "mrr": 0.8889,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": 1,
+          "top_sections": [
+            "urea splits",
+            "urea deep placement",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "aman calendar",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": 1,
+          "top_sections": [
+            "aman calendar",
+            "urea splits",
+            "urea deep placement"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "rice blast",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "stem borer",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "soil ph",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": 1,
+          "top_sections": [
+            "urea deep placement",
+            "urea splits",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            "awd irrigation"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "hit_rate_at_3": 1.0,
+      "mrr": 0.9259,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "urea splits",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": 1,
+          "top_sections": [
+            "urea splits",
+            "urea deep placement",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "aman calendar",
+            "urea deep placement"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": 1,
+          "top_sections": [
+            "aman calendar",
+            "soil ph",
+            "urea splits"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "rice blast",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": 1,
+          "top_sections": [
+            "rice blast",
+            "aman calendar",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "soil ph",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": 1,
+          "top_sections": [
+            "urea deep placement",
+            "soil ph",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": 3,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "rice blast"
+          ]
+        }
+      ]
+    }
+  },
+  "semantic_minilm_recursive@1000": {
+    "model": "paraphrase-multilingual-MiniLM-L12-v2 (ONNX via fastembed)",
+    "chunk_count": 4,
+    "dense": {
+      "hit_rate_at_3": 0.4444,
+      "mrr": 0.4444,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": null,
+          "top_sections": [
+            "awd irrigation",
+            "soil ph",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "soil ph",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": null,
+          "top_sections": [
+            "soil ph",
+            "stem borer",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "awd irrigation",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": null,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "soil ph"
+          ]
+        }
+      ]
+    },
+    "bm25": {
+      "hit_rate_at_3": 0.4444,
+      "mrr": 0.4444,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "awd irrigation",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": null,
+          "top_sections": [
+            "sell or hold paddy",
+            "stem borer",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "sell or hold paddy",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": null,
+          "top_sections": [
+            "awd irrigation",
+            "sell or hold paddy",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "soil ph",
+            "stem borer",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "soil ph",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": null,
+          "top_sections": [
+            "sell or hold paddy",
+            "stem borer",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "stem borer",
+            "awd irrigation",
+            "soil ph"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "hit_rate_at_3": 0.4444,
+      "mrr": 0.4444,
+      "queries": [
+        {
+          "query": "pheromone traps dead hearts stem borer",
+          "expected_section": "stem borer",
+          "rank": 1,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "when and how to split urea nitrogen doses",
+          "expected_section": "urea splits",
+          "rank": null,
+          "top_sections": [
+            "awd irrigation",
+            "sell or hold paddy",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "save irrigation water wetting drying rice field",
+          "expected_section": "awd irrigation",
+          "rank": 1,
+          "top_sections": [
+            "awd irrigation",
+            "soil ph",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "when is Aman rice transplanted and harvested",
+          "expected_section": "aman calendar",
+          "rank": null,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "acidic soil lime pH rice field correction",
+          "expected_section": "soil ph",
+          "rank": 1,
+          "top_sections": [
+            "soil ph",
+            "awd irrigation",
+            "stem borer"
+          ]
+        },
+        {
+          "query": "spindle shaped leaf spots blast disease cool nights",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "soil ph",
+            "stem borer",
+            "sell or hold paddy"
+          ]
+        },
+        {
+          "query": "should farmer hold paddy for better price after harvest",
+          "expected_section": "sell or hold paddy",
+          "rank": 1,
+          "top_sections": [
+            "sell or hold paddy",
+            "awd irrigation",
+            "soil ph"
+          ]
+        },
+        {
+          "query": "bury urea briquettes deep puddled rice efficiency",
+          "expected_section": "urea deep placement",
+          "rank": null,
+          "top_sections": [
+            "soil ph",
+            "sell or hold paddy",
+            "awd irrigation"
+          ]
+        },
+        {
+          "query": "ধান পাতার দাগ ব্লাস্ট রোগ",
+          "expected_section": "rice blast",
+          "rank": null,
+          "top_sections": [
+            "stem borer",
+            "sell or hold paddy",
+            "soil ph"
+          ]
+        }
+      ]
+    }
+  }
+}

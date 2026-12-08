@@ -5,6 +5,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.ext.asyncio import AsyncSession
 import os
+import re
 import uuid
 import asyncio
 import traceback
@@ -52,6 +53,15 @@ from app.services.task_worker import task_worker_loop
 from app.services.memory import MemoryService
 from app.api.endpoints import memory as memory_routes
 from app.api.endpoints import chat_stream as chat_stream_routes
+from app.api.endpoints import agents as agents_routes
+from app.api.endpoints import evaluations as evaluations_routes
+from app.api.endpoints import knowledge as knowledge_routes
+from app.api.endpoints import providers as providers_routes
+from app.api.endpoints import rag as rag_routes
+from app.api.endpoints import traces as traces_routes
+from app.api.endpoints import workflows as workflows_routes
+from app.api.endpoints import workspaces as workspaces_routes
+from app.api.endpoints import feedback as feedback_routes
 from app.db import get_db, engine, DATABASE_URL, AsyncSessionLocal
 from app.models.db_models import Base, User, Conversation, IrrigationLog
 from app.core.dependencies import get_current_user
@@ -142,11 +152,12 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         csp = (
             "default-src 'self' https://huggingface.co;"
             "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://huggingface.co https://js.stripe.com https://m.stripe.network;"
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;"
-            "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com;"
-            "font-src 'self' https://fonts.gstatic.com data:;"
+            # Fonts are self-hosted (frontend/public/fonts) - no Google Fonts origin.
+            "style-src 'self' 'unsafe-inline';"
+            "style-src-elem 'self' 'unsafe-inline';"
+            "font-src 'self' data:;"
             "connect-src 'self' https://huggingface.co wss://huggingface.co https://*.hf.space wss://*.hf.space https://api.stripe.com https://m.stripe.network;"
-            "img-src 'self' data: blob: https://huggingface.co https://*.stripe.com;"
+            "img-src 'self' data: blob: https://huggingface.co https://*.stripe.com https://*.tile.openstreetmap.org;"
             "media-src 'self' data: blob: https://huggingface.co;"
             "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network;"
             "frame-ancestors 'self' https://huggingface.co;"
@@ -311,6 +322,18 @@ async def create_database_tables():
 
 
 @app.on_event("startup")
+async def seed_system_knowledge_base():
+    """Seed the system KB (idempotent; failures never block boot)."""
+    try:
+        from app.seed.system_kb import ensure_system_knowledge_base
+
+        async with AsyncSessionLocal() as db:
+            await ensure_system_knowledge_base(db)
+    except Exception as seed_err:  # pragma: no cover - defensive
+        logger.warning("System KB seed failed", error=str(seed_err))
+
+
+@app.on_event("startup")
 async def seed_verified_product_registry():
     """Populate the marketplace product-verification registry on boot (idempotent).
 
@@ -344,6 +367,16 @@ app.include_router(sustainability_routes.router, prefix="/api/sustainability", t
 app.include_router(farmer_profile_routes.router, prefix="/api/profile", tags=["profile"])
 app.include_router(dashboard_routes.router, prefix="/api/dashboard", tags=["dashboard"])
 app.include_router(chat_stream_routes.router, prefix="/api", tags=["chat"])
+# --- Platform studio (multi-provider AI + RAG ecosystem; additive) ---
+app.include_router(workspaces_routes.router, prefix="/api/workspaces", tags=["workspaces"])
+app.include_router(providers_routes.router, prefix="/api", tags=["providers"])
+app.include_router(knowledge_routes.router, prefix="/api", tags=["knowledge"])
+app.include_router(rag_routes.router, prefix="/api", tags=["rag-playground"])
+app.include_router(agents_routes.router, prefix="/api", tags=["agents"])
+app.include_router(traces_routes.router, prefix="/api", tags=["observability"])
+app.include_router(evaluations_routes.router, prefix="/api", tags=["evaluations"])
+app.include_router(workflows_routes.router, prefix="/api", tags=["workflows"])
+app.include_router(feedback_routes.router, prefix="/api", tags=["feedback"])
 
 # --- APScheduler Setup ---
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -463,6 +496,14 @@ async def start_scheduler():
     import asyncio
     asyncio.create_task(task_worker_loop())
     logger.info("Async task worker started")
+    # Platform DB-poll worker (ingestion/evaluation/workflow jobs)
+    try:
+        from app.jobs.worker import platform_worker_loop
+
+        asyncio.create_task(platform_worker_loop())
+        logger.info("Platform background worker started")
+    except Exception as worker_err:  # pragma: no cover - defensive
+        logger.warning("Platform worker failed to start", error=str(worker_err))
 
 @app.on_event("shutdown")
 async def stop_scheduler():
@@ -685,6 +726,7 @@ async def upload_audio(
                     "tool_traces": intelligence_meta.get("tool_traces"),
                     "confidence": intelligence_meta.get("confidence"),
                     "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+                    "evidence_quality": intelligence_meta.get("evidence_quality"),
                 }
             )
         saved_conv_id = await save_conversation_to_db(
@@ -725,6 +767,7 @@ async def upload_audio(
             "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
             "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
             "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
+            "evidence_quality": intelligence_meta.get("evidence_quality") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())
@@ -742,6 +785,8 @@ async def upload_image(
     db: AsyncSession = Depends(get_db)
 ):
     from app.services.audio import detect_language_from_text
+    from app.services.vision_service import VisionService
+    from app.services.agricultural_safety import guard_advice, mark_uncertain_diagnosis
     image_path = await save_image_local(image)
     detected_language = detect_language_from_text(question) if question else "en"
 
@@ -760,37 +805,94 @@ async def upload_image(
         from app.agents.disease_analyst import disease_analyst
         from app.intelligence.farmer_context import FarmerContextAssembler
 
-        # Enrich the vision prompt with the farmer's real context.
-        try:
-            fctx = await FarmerContextAssembler.assemble(
-                db, current_user.id, current_user.external_id,
-                {"lat": lat, "lon": lon} if lat is not None else None,
-            )
-            ctx_note = f"Farmer context: {fctx.formatted}\n\n" if fctx.formatted else ""
-        except Exception:
-            ctx_note = ""
+        # The agent is text-only: run the actual vision models first and give
+        # the agent their findings as text. Previously it was handed only a
+        # file path and pretended to have seen the image.
+        _vision = await asyncio.to_thread(VisionService().analyze_image_structured, image_path, "disease")
+        vision_text = _vision["findings"]
+        vision_quality = _vision.get("quality")
 
-        vision_task = Task(
-            description=(
-                f"{ctx_note}Analyze the soil/crop image at {image_path} and answer: {question}"
-            ),
-            expected_output="A technical diagnostic report with treatment recommendations.",
-            agent=disease_analyst
+        # Prefer the intelligence orchestrator (workspace LLM when configured,
+        # real tools + safety guard) — the legacy CrewAI/env path dead-ends
+        # with "LLM provider is not configured" for Studio-connected users.
+        reply_text = None
+        intelligence_meta: dict = {}
+        try:
+            from app.intelligence import IntelligenceOrchestrator
+
+            farmer_question = question.strip() or "What is the problem shown in this crop image? Explain likely causes and safe next steps."
+            orch_message = (
+                f"{farmer_question}\n\n"
+                f"Computer-vision analysis of the farmer's image:\n{vision_text}\n\n"
+                "Explain the likely problem in simple words, state your uncertainty, "
+                "and give safe next steps. Never claim certainty."
+            )
+            orch = IntelligenceOrchestrator()
+            orch_result = await orch.respond(
+                db,
+                message=orch_message,
+                user_id_int=current_user.id,
+                external_id=current_user.external_id,
+                gps=initial_state["gps"],
+                history=None,
+                language=initial_state["language"],
+            )
+            reply_text = orch_result.answer
+            intelligence_meta = orch_result.to_payload()
+        except Exception as orch_err:
+            logger.warning("Image orchestrator failed; falling back to crew", error=str(orch_err))
+            reply_text = None
+
+        if not reply_text:
+            # Enrich the vision prompt with the farmer's real context.
+            try:
+                fctx = await FarmerContextAssembler.assemble(
+                    db, current_user.id, current_user.external_id,
+                    {"lat": lat, "lon": lon} if lat is not None else None,
+                )
+                ctx_note = f"Farmer context: {fctx.formatted}\n\n" if fctx.formatted else ""
+            except Exception:
+                ctx_note = ""
+
+            vision_task = Task(
+                description=(
+                    f"{ctx_note}Computer-vision analysis of the farmer's image:\n{vision_text}\n\n"
+                    f"Question: {question}\n"
+                    "Explain the likely problem in simple words, say how confident you are, "
+                    "and give safe next steps. Never claim certainty."
+                ),
+                expected_output="A farmer-friendly diagnostic explanation with uncertainty and safe next steps.",
+                agent=disease_analyst
+            )
+
+            crew_obj = KrishiCrew()
+            crew = crew_obj.create_crew(tasks=[vision_task])
+
+            result = await asyncio.to_thread(crew.kickoff, inputs=initial_state)
+            reply_text = str(result)
+        # Safety layer: explicit uncertainty + handling notes for any
+        # chemical treatment advice, regardless of what the model wrote.
+        reply_text = guard_advice(
+            mark_uncertain_diagnosis(reply_text, initial_state["language"]),
+            initial_state["language"],
         )
 
-        crew_obj = KrishiCrew()
-        crew = crew_obj.create_crew(tasks=[vision_task])
-
-        result = await asyncio.to_thread(crew.kickoff, inputs=initial_state)
-        reply_text = str(result)
-
         user_db_id = current_user.id
+        image_metadata = {"gps": initial_state["gps"], "vision_quality": vision_quality}
+        if intelligence_meta:
+            image_metadata.update({
+                "sources": intelligence_meta.get("sources"),
+                "tool_traces": intelligence_meta.get("tool_traces"),
+                "confidence": intelligence_meta.get("confidence"),
+                "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+                    "evidence_quality": intelligence_meta.get("evidence_quality"),
+            })
         saved_conv_id = await save_conversation_to_db(
             db,
             user_db_id,
             question,
             reply_text,
-            metadata={"gps": initial_state["gps"]},
+            metadata=image_metadata,
             media_url=image_path,
             external_id=current_user.external_id,
         )
@@ -815,9 +917,16 @@ async def upload_image(
         return JSONResponse({
             "transcript": question,
             "reply_text": reply_text,
+            "vision_findings": vision_text,
+            "vision_quality": vision_quality,
             "tts_path": tts_path,
             "user_id": current_user.external_id,
-            "gps": initial_state["gps"]
+            "gps": initial_state["gps"],
+            "sources": intelligence_meta.get("sources") if intelligence_meta else None,
+            "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
+            "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
+            "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
+            "evidence_quality": intelligence_meta.get("evidence_quality") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())
@@ -929,6 +1038,7 @@ async def chat(
                     "tool_traces": intelligence_meta.get("tool_traces"),
                     "confidence": intelligence_meta.get("confidence"),
                     "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+                    "evidence_quality": intelligence_meta.get("evidence_quality"),
                 }
             )
         saved_conv_id = await save_conversation_to_db(
@@ -968,6 +1078,7 @@ async def chat(
             "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
             "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
             "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
+            "evidence_quality": intelligence_meta.get("evidence_quality") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())
@@ -987,6 +1098,12 @@ async def get_tts(path: str):
     # symlink / ".." tricks in the filename itself).
     filename = os.path.basename(unquote(path))
     if not filename:
+        return Response(status_code=204)
+    # Only serve TTS artifacts (32-hex-char mp3 names produced by tts.py).
+    # The upload directory also holds farmer images/audio; those must not be
+    # downloadable through this unauthenticated endpoint.
+    if not re.fullmatch(r"[0-9a-f]{32}\.mp3", filename):
+        logger.warning("Rejected non-TTS path request", requested=path)
         return Response(status_code=204)
 
     upload_root = os.path.realpath(UPLOAD_DIR)

@@ -9,6 +9,7 @@ import {
 } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { Spinner, Skeleton } from '../components/shared/LoadingStates';
+import { Alert, BarChart, CheckCircle, FileText, Notebook, Pencil, Trash } from '../components/ui/Icons.jsx';
 
 // ─── Category config ────────────────────────────────────────────────────────
 const CATEGORIES = [
@@ -152,7 +153,7 @@ function EntryRow({ entry, onDelete }) {
             title="মুছুন"
             aria-label="এন্ট্রি মুছুন"
           >
-            🗑️
+            <Trash size={16} />
           </button>
         )}
       </div>
@@ -239,7 +240,7 @@ export default function DiaryPage() {
       {/* ── Error alert ── */}
       {error && (
         <div className="bg-danger-light text-danger p-4 rounded-card text-sm text-center font-semibold">
-          ⚠️ {error}
+          <Alert size={16} className="inline" aria-hidden="true" /> {error}
         </div>
       )}
 
@@ -248,7 +249,7 @@ export default function DiaryPage() {
         <div className="card"><Skeleton lines={3} /></div>
       ) : report ? (
         <div className="card-elevated pnl-card">
-          <h3 className="font-semibold text-text-primary mb-3">📊 {t('diary.title')}</h3>
+          <h3 className="mb-3 flex items-center gap-1.5 font-semibold text-text-primary"><BarChart size={16} aria-hidden="true" /> {t('diary.title')}</h3>
 
           {/* Income / Expense / Profit grid */}
           <div className="grid grid-cols-3 gap-3 text-center mb-4">
@@ -278,7 +279,7 @@ export default function DiaryPage() {
           <ExpenseBreakdown breakdown={report.category_breakdown} />
 
           <button onClick={handlePdfDownload} className="btn-outline w-full text-sm py-2 mt-3">
-            📄 {t('diary.download_pdf')}
+            <FileText size={15} className="inline" aria-hidden="true" /> {t('diary.download_pdf')}
           </button>
         </div>
       ) : null}
@@ -286,7 +287,7 @@ export default function DiaryPage() {
       {/* ── Add Entry Card ── */}
       <div className="card">
         <label className="block text-sm font-semibold text-text-primary mb-3">
-          ✏️ {t('diary.add_entry')}
+          <Pencil size={15} className="inline" aria-hidden="true" /> {t('diary.add_entry')}
         </label>
 
         {/* Category Quick-Entry Chips */}
@@ -302,7 +303,7 @@ export default function DiaryPage() {
 
         {success && (
           <p className="text-sm text-primary mt-2 flex items-center gap-1">
-            ✅ {success}
+            <CheckCircle size={15} aria-hidden="true" /> {success}
           </p>
         )}
 
@@ -318,7 +319,7 @@ export default function DiaryPage() {
 
       {/* ── Entry History List ── */}
       <div className="card">
-        <h3 className="font-semibold text-text-primary mb-3">📋 সাম্প্রতিক এন্ট্রি</h3>
+        <h3 className="mb-3 flex items-center gap-1.5 font-semibold text-text-primary"><Notebook size={16} aria-hidden="true" /> সাম্প্রতিক এন্ট্রি</h3>
 
         {entriesError && (
           <p className="text-sm text-danger text-center py-2">{entriesError}</p>
@@ -330,7 +331,7 @@ export default function DiaryPage() {
           </div>
         ) : entries.length === 0 ? (
           <div className="empty-entries">
-            <p className="text-4xl mb-2">📓</p>
+            <p className="mb-2 text-text-tertiary"><Notebook size={36} aria-hidden="true" /></p>
             <p className="text-text-secondary text-sm">এখনো কোনো এন্ট্রি নেই।</p>
             <p className="text-text-secondary text-xs">উপরের চিপ বা টেক্সটবক্স ব্যবহার করে প্রথম এন্ট্রি যোগ করুন।</p>
           </div>

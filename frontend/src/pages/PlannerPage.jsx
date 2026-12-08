@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { postGeneratePlan, getMyPlans, getYieldForecast } from '../services/api';
+import { postGeneratePlan, getMyPlans } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { Spinner, Skeleton, EmptyState } from '../components/shared/LoadingStates';

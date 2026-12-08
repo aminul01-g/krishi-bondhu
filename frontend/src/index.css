@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+@import './styles/fonts.css';
 
 @tailwind base;
 @tailwind components;
@@ -8,20 +8,37 @@
   html {
     font-size: 16px;
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-bg text-text-primary font-sans antialiased;
     min-height: 100dvh;
+    /* Bengali conjuncts sit lower than Latin; give them breathing room. */
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
   }
-  * {
-    @apply transition-colors duration-200;
+  /* Keyboard-first focus: visible everywhere, never removed. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-bg;
+  }
+  ::selection {
+    @apply bg-primary/20 text-text-primary;
+  }
+  /* Respect OS-level reduced motion for all decorative transitions. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
   .btn-primary {
     @apply bg-primary text-white font-semibold py-3 px-6 rounded-btn
-           hover:bg-primary-light active:scale-[0.97] transition-all
+           hover:bg-primary-700 active:scale-[0.97] transition-all
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-danger {

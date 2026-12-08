@@ -72,8 +72,11 @@ async function request(method, path, { body, isForm = false, signal } = {}) {
 }
 
 // --- Auth ---
-export const register = (username, password) =>
-  request('POST', `/api/auth/register`, { body: { username, password } });
+export const register = (username, password, intent) =>
+  request('POST', `/api/auth/register`, { body: intent ? { username, password, intent } : { username, password } });
+
+export const setUserIntent = (intent) =>
+  request('PATCH', `/api/auth/me/intent`, { body: { intent } });
 
 export const login = (username, password) => {
   const form = new URLSearchParams();
@@ -90,6 +93,12 @@ export const getFarmerProfile = (signal) =>
 
 export const upsertFarmerProfile = (data) =>
   request('POST', '/api/profile', { body: data });
+
+// --- Feedback (farmer rating of an answer) ---
+export const postFeedback = (payload) => request('POST', '/api/feedback', { body: payload });
+
+// --- Conversation history ---
+export const getConversations = (signal) => request('GET', '/api/conversations', { signal });
 
 // --- Chat ---
 export const postChat = (message, lat, lon, image, signal) => {

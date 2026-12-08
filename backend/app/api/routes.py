@@ -3,7 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
 from sqlalchemy.exc import OperationalError
 from app.db import get_db
-from app.models.db_models import Conversation
+from app.core.dependencies import get_current_user
+from app.models.db_models import Conversation, User
 from app.core.logging import get_logger
 
 logger = get_logger("routes")
@@ -11,15 +12,20 @@ logger = get_logger("routes")
 router = APIRouter()
 
 @router.get("/conversations")
-async def get_conversations(db: AsyncSession = Depends(get_db)):
+async def get_conversations(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     """
-    Get all conversations from the database, ordered by created_at descending.
+    Get the authenticated user's conversations, ordered by created_at descending.
     Returns conversations with id, user_id, transcript, confidence, and media_url.
     Gracefully handles database connection errors.
     """
     try:
         result = await db.execute(
-            select(Conversation).order_by(Conversation.created_at.desc())
+            select(Conversation)
+            .where(Conversation.user_id == current_user.id)
+            .order_by(Conversation.created_at.desc())
         )
         conversations = result.scalars().all()
         return [
@@ -42,24 +48,34 @@ async def get_conversations(db: AsyncSession = Depends(get_db)):
         return []
 
 @router.delete("/conversations/{conversation_id}")
-async def delete_conversation(conversation_id: int, db: AsyncSession = Depends(get_db)):
+async def delete_conversation(
+    conversation_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     """
-    Delete a specific conversation by ID.
+    Delete one of the authenticated user's conversations by ID.
     Gracefully handles database connection errors.
     """
     try:
-        # Check if conversation exists
+        # Ownership is part of the lookup: another user's row is a 404.
         result = await db.execute(
-            select(Conversation).where(Conversation.id == conversation_id)
+            select(Conversation).where(
+                Conversation.id == conversation_id,
+                Conversation.user_id == current_user.id,
+            )
         )
         conversation = result.scalar_one_or_none()
         
         if not conversation:
             raise HTTPException(status_code=404, detail="Conversation not found")
         
-        # Delete the conversation
+        # Delete the conversation (scoped to the owner as well)
         await db.execute(
-            delete(Conversation).where(Conversation.id == conversation_id)
+            delete(Conversation).where(
+                Conversation.id == conversation_id,
+                Conversation.user_id == current_user.id,
+            )
         )
         await db.commit()
         

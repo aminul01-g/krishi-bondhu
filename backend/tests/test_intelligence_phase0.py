@@ -199,5 +199,28 @@ async def test_orchestrator_respond_full_flow():
     assert 0 < result.confidence <= 1
 
 
+async def test_orchestrator_bengali_script_overrides_english_header():
+    """A Bengali-script farmer question must get a Bengali prompt/reply
+    language even when the UI header language is English."""
+    db = _FakeDB()
+    captured = {}
+
+    def _capture(prompt, language):
+        captured["prompt"] = prompt
+        captured["language"] = language
+        return "ঠিক আছে"
+
+    orch = IntelligenceOrchestrator()
+    with patch("app.intelligence.orchestrator.run_tool", _fake_run_tool), \
+         patch.object(IntelligenceOrchestrator, "_synthesize", side_effect=_capture):
+        result = await orch.respond(
+            db, message="আমার ধানের পাতায় দাগ পড়েছে",
+            user_id_int=1, external_id="ext-1",
+            gps={"lat": 23.8, "lon": 90.3}, history=None, language="en",
+        )
+    assert result.language == "bn"
+    assert "Bengali (Bangla)" in captured["prompt"]
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-q"])

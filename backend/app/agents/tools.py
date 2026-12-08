@@ -27,11 +27,20 @@ import threading
 from datetime import date
 from typing import Any, ClassVar, Optional
 
-from crewai_tools import BaseTool
-# NOTE: crewai-tools 0.1.6 expects pydantic *v1* arg schemas
-# (BaseTool.args_schema is typed as a v1 BaseModel and _generate_description
-# calls .schema()). Using the v2 BaseModel here breaks tool construction.
-from pydantic.v1 import BaseModel, Field
+try:
+    # CrewAI >= 1.x: BaseTool lives in crewai.tools (no crewai-tools needed)
+    # and tool arg schemas are pydantic *v2* models (accessible via
+    # .model_fields).
+    from crewai.tools import BaseTool
+
+    from pydantic import BaseModel, Field
+except ImportError:  # pragma: no cover - pinned crewai 0.28.8 stack
+    from crewai_tools import BaseTool
+
+    # crewai-tools 0.1.6 expects pydantic *v1* arg schemas
+    # (BaseTool.args_schema is typed as a v1 BaseModel and _generate_description
+    # calls .schema()). Using the v2 BaseModel there breaks tool construction.
+    from pydantic.v1 import BaseModel, Field
 
 
 def _run_async(coro_factory):

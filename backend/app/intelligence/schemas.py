@@ -12,13 +12,22 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class Source:
-    """A retrieved knowledge document cited in an answer."""
+    """A retrieved knowledge document cited in an answer.
+
+    ``trust_level``/``authority`` are copied from the knowledge base that owns
+    the document so the farmer UI can show where a claim comes from instead of
+    presenting every retrieved snippet as equally authoritative.
+    """
 
     id: str
     title: str
     snippet: str
     url: Optional[str] = None
     score: float = 0.0
+    trust_level: Optional[str] = None
+    authority: Optional[str] = None
+    region: Optional[str] = None
+    season: Optional[str] = None
 
 
 @dataclass
@@ -55,6 +64,9 @@ class IntelligenceResult:
     simulated_data_used: bool = False
     language: str = "en"
     error: Optional[str] = None
+    # Evidence-quality verdict for this answer (see intelligence/evidence.py):
+    # {level, score, should_abstain, reasons, ...} or None when not assessed.
+    evidence_quality: Optional[Dict[str, Any]] = None
 
     def to_payload(self) -> Dict[str, Any]:
         """Serialize for the API. None fields are dropped for clean JSON."""

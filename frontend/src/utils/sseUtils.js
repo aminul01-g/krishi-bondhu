@@ -1,3 +1,5 @@
+/* eslint-disable no-console -- SSE connection diagnostics are intentionally
+   logged: they are the only visibility into reconnect behaviour in the field. */
 // sseUtils.js
 export class ResilientSSE {
   constructor(url, options = {}) {

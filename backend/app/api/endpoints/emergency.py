@@ -111,16 +111,31 @@ async def create_report(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/reports/{report_id}")
-async def retrieve_report(report_id: str, db: AsyncSession = Depends(get_db)):
+async def retrieve_report(
+    report_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     report = await get_damage_report(db, report_id)
-    if not report:
+    # A report id is not a capability: only its owner may read it.
+    if not report or report.get("farmer_id") != current_user.external_id:
         raise HTTPException(status_code=404, detail="Damage report not found")
     return report
 
 @router.post("/reports/{report_id}/claim")
-async def claim_report(report_id: str, payload: ClaimRequest, db: AsyncSession = Depends(get_db)):
+async def claim_report(
+    report_id: str,
+    payload: ClaimRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     try:
+        report = await get_damage_report(db, report_id)
+        if not report or report.get("farmer_id") != current_user.external_id:
+            raise HTTPException(status_code=404, detail="Damage report not found")
         return await submit_claim(db, report_id, payload.insurance_provider_id)
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:

@@ -36,6 +36,11 @@ def detect_crop(text: str) -> Optional[str]:
 
 
 def _summarize(obj, max_len: int = 320) -> str:
+    # Render dicts as readable key=value pairs instead of Python dict reprs
+    # (which leak into farmer-facing chat UI verbatim).
+    if isinstance(obj, dict):
+        text = ", ".join(f"{k}={v}" for k, v in obj.items())
+        return text if len(text) <= max_len else text[:max_len] + "…"
     s = str(obj)
     return s if len(s) <= max_len else s[:max_len] + "…"
 

@@ -1,3 +1,4 @@
+import calendar
 import os
 import json
 import logging
@@ -166,7 +167,7 @@ class WeatherService:
                     vals = [v for v in param_dict.values() if v != -999]
                     return round(sum(vals) / len(vals), 2) if vals else 0.0
 
-                return {
+                data = {
                     "temp_max": _avg(parameters.get("T2M_MAX", {})),
                     "temp_min": _avg(parameters.get("T2M_MIN", {})),
                     "temp_mean": _avg(parameters.get("T2M", {})),
@@ -175,16 +176,32 @@ class WeatherService:
                     "solar_radiation": _avg(parameters.get("ALLSKY_SFC_SW_DWN", {})),
                     "source": "nasa_power",
                 }
+                # NASA sometimes returns HTTP 200 with empty/fill-only parameters.
+                # Presenting the resulting 0.0 values as live measurements is
+                # actively misleading — treat as unavailable so the honest
+                # climate-average fallback (labeled climate_average) is used.
+                if data["temp_mean"] == 0.0 and data["temp_max"] == 0.0 and data["humidity"] == 0.0:
+                    logger.warning("NASA POWER returned no usable parameters; treating as unavailable")
+                    return None
+                return data
         except Exception as exc:
             logger.warning(f"NASA POWER API call failed: {exc}")
             return None
 
     @staticmethod
     def _get_climate_fallback() -> Dict[str, Any]:
-        """Return Bangladesh monthly climate normals for the current month."""
-        month = datetime.now().month
+        """Return Bangladesh climate normals for the current month.
+
+        The table stores **monthly** rainfall totals, but every consumer treats
+        ``rainfall_mm`` as a daily value (the soil-water balance subtracts it
+        from daily ET). Convert to a daily average here, at the source.
+        """
+        now = datetime.now()
+        month = now.month
         data = BANGLADESH_CLIMATE_AVERAGES.get(month, BANGLADESH_CLIMATE_AVERAGES[6])
-        return {**data, "source": "climate_average"}
+        days_in_month = calendar.monthrange(now.year, month)[1]
+        daily_rainfall = round(data["rainfall_mm"] / days_in_month, 2)
+        return {**data, "rainfall_mm": daily_rainfall, "source": "climate_average"}
 
     # ------------------------------------------------------------------
     # Hargreaves-Samani ET₀

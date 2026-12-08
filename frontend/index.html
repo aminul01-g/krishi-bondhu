@@ -10,20 +10,11 @@
   <link rel="icon" type="image/png" href="/pwa-192x192.png" />
   <link rel="apple-touch-icon" href="/pwa-192x192.png" />
 
-  <!-- Leaflet (map library) loaded from CDN. We intentionally do NOT `npm install`
-       leaflet / react-leaflet because outbound network is blocked in this
-       environment; the app uses the global `window.L`. If the CDN is unreachable
-       (offline), FieldHubPage renders a graceful fallback notice instead of
-       crashing. Bundling react-leaflet is a follow-up once install/network works. -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-  />
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    crossorigin=""
-  ></script>
+  <!-- Leaflet is self-hosted (public/vendor/leaflet) so the app shell works
+       offline and under the backend CSP. Only map tiles require the network;
+       FieldHubPage falls back to a pure-SVG plot when they are unavailable. -->
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <script src="/vendor/leaflet/leaflet.js" defer></script>
 
   <title>কৃষি বন্ধু | KrishiBondhu</title>
 </head>

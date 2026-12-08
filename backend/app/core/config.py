@@ -78,6 +78,11 @@ if _HAS_PYDANTIC_SETTINGS:
         # --- Uploads -------------------------------------------------------
         upload_dir: str = "/tmp/uploads"
 
+        # --- Platform (studio/RAG) -----------------------------------------
+        credential_encryption_key: str = ""
+        kb_max_upload_mb: int = 25
+        kb_rag_enabled: bool = False  # farmer orchestrator: prefer workspace KB retrieval when true
+
         # --- LLM / external providers (optional) ---------------------------
         groq_api_key: str = ""
         gemini_api_key: str = ""

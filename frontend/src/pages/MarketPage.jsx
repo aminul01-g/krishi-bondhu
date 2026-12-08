@@ -13,7 +13,8 @@ import {
 } from 'recharts';
 import { getMarketAdvice, getMarketHistory } from '../services/api';
 import { useGeolocation } from '../hooks/useGeolocation';
-import { Spinner, EmptyState } from '../components/shared/LoadingStates';
+import { EmptyState } from '../components/shared/LoadingStates';
+import { Bot, Sprout, TrendUp } from '../components/ui/Icons.jsx';
 
 const CROPS = ['ধান', 'গম', 'ভুট্টা', 'আলু', 'পেঁয়াজ', 'রসুন', 'মরিচ', 'টমেটো', 'বেগুন', 'পাট'];
 
@@ -133,7 +134,7 @@ function PriceTrendChart({ history = [], forecast = [] }) {
           paddingLeft: 16,
         }}
       >
-        📈 দামের প্রবণতা (গত ১৪ দিন + আগামী ৭ দিন)
+        <TrendUp size={16} className="inline" aria-hidden="true" /> দামের প্রবণতা (গত ১৪ দিন + আগামী ৭ দিন)
       </p>
       <ResponsiveContainer width="100%" height={220}>
         <ComposedChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
@@ -647,7 +648,7 @@ export default function MarketPage() {
       {/* Crop selector */}
       <div className="card">
         <label className="block text-sm font-medium text-text-primary mb-2">
-          🌾 {t('market.select_crop')}
+          <Sprout size={15} className="inline" aria-hidden="true" /> {t('market.select_crop')}
         </label>
         <div className="flex flex-wrap gap-2">
           {CROPS.map((c) => (
@@ -720,8 +721,8 @@ export default function MarketPage() {
           {/* Fallback: AI advice text */}
           {advice.advice && (
             <div className="card-elevated">
-              <p className="text-xs font-semibold text-text-secondary mb-2">
-                🤖 AI পরামর্শ
+              <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-text-secondary">
+                <Bot size={14} aria-hidden="true" /> AI পরামর্শ
               </p>
               <div className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
                 {advice.advice}

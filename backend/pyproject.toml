@@ -13,8 +13,9 @@ dependencies = [
     "aiofiles>=23.2.1",
     "pydantic>=2.0.0",
     # AI & Agents
-    "crewai==0.28.8",
-    "crewai-tools==0.1.6",
+    # Code targets the CrewAI 1.x API (crewai.llms.base_llm); the previous
+    # 0.28.8 pin could not even import app.main. crewai-tools was unused.
+    "crewai>=1.0,<2",
     "chromadb>=0.4.22",
     "google-generativeai>=0.4.0",
     "langchain-google-genai",
@@ -55,6 +56,12 @@ dependencies = [
     "opencv-python-headless>=4.9.0",
     "python-jose[cryptography]>=3.5.0",
     "passlib[bcrypt]>=1.7.4",
+    # NOTE: cryptography (credential encryption) and pypdf (PDF ingestion) are
+    # used by the platform studio via lazy/optional imports and are present in
+    # uv.lock/requirements-lock.txt as transitive deps; they are declared
+    # directly in requirements.txt. They are intentionally not added here
+    # because the crewai-tools==0.1.6 pin currently makes `uv lock` resolution
+    # unsatisfiable against the live index (pre-existing).
 ]
 
 # OPTIONAL dependencies. The app still imports, collects, and runs without

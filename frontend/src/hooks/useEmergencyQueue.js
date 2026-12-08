@@ -3,7 +3,6 @@ import { useToast } from '../contexts/ToastContext';
 import { postDamageReport } from '../services/api';
 import { isNetworkError } from '../services/api';
 import {
-  queueReport,
   getPendingReports,
   getPendingCount,
   getPhotos,

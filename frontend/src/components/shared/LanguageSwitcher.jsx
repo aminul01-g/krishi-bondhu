@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Globe } from '../ui/Icons.jsx';
 
 /**
  * Bengali/English language toggle button.
@@ -16,9 +17,10 @@ export function LanguageSwitcher({ compact = false }) {
   if (compact) {
     return (
       <button
+        type="button"
         onClick={toggle}
-        className="flex items-center gap-1 px-2 py-1 rounded-pill text-xs font-semibold
-                   bg-primary/10 text-primary hover:bg-primary/20 transition-all"
+        // min-h-11: 44px touch target even though the pill stays visually small.
+        className="flex min-h-11 items-center gap-1 rounded-pill bg-primary/10 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
         aria-label="Switch language"
       >
         <span className={currentLang === 'bn' ? 'opacity-50' : 'font-bold'}>EN</span>
@@ -30,12 +32,12 @@ export function LanguageSwitcher({ compact = false }) {
 
   return (
     <button
+      type="button"
       onClick={toggle}
-      className="flex items-center gap-2 px-4 py-2 rounded-btn border border-border
-                 hover:bg-primary/5 transition-all text-sm font-medium"
+      className="flex min-h-11 items-center gap-2 rounded-btn border border-border px-4 text-sm font-medium transition-colors hover:bg-primary/5"
       aria-label="Switch language"
     >
-      🌐
+      <Globe size={16} aria-hidden="true" />
       <span>{currentLang === 'bn' ? 'English' : 'বাংলা'}</span>
     </button>
   );

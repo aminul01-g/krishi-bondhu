@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './components/layout/AppLayout';
+import { StudioLayout } from './components/layout/StudioLayout';
 import { LoadingScreen } from './components/shared/LoadingStates';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 
@@ -17,23 +18,43 @@ const TipsPage = lazy(() => import('./pages/TipsPage'));
 const EmergencyPage = lazy(() => import('./pages/EmergencyPage'));
 const SoilPage = lazy(() => import('./pages/SoilPage'));
 const WaterPage = lazy(() => import('./pages/WaterPage'));
-const FinancePage = lazy(() => import('./pages/FinancePage'));
-const CommunityPage = lazy(() => import('./pages/CommunityPage'));
-const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const PlannerPage = lazy(() => import('./pages/PlannerPage'));
-const TraceabilityPage = lazy(() => import('./pages/TraceabilityPage'));
-const SustainabilityPage = lazy(() => import('./pages/SustainabilityPage'));
 const FieldHubPage = lazy(() => import('./pages/FieldHubPage'));
 const ProfileHubPage = lazy(() => import('./pages/ProfileHubPage'));
 const ProfileEditPage = lazy(() => import('./pages/ProfileEditPage'));
+const IntentForkPage = lazy(() => import('./pages/IntentForkPage'));
+// Studio (multi-provider AI/RAG platform) — additive routes under /studio
+const StudioOverviewPage = lazy(() => import('./pages/studio/OverviewPage'));
+const ProvidersPage = lazy(() => import('./pages/studio/ProvidersPage'));
+const ModelsPage = lazy(() => import('./pages/studio/ModelsPage'));
+const KnowledgeBasesPage = lazy(() => import('./pages/studio/KnowledgeBasesPage'));
+const KnowledgeBaseDetailPage = lazy(() => import('./pages/studio/KnowledgeBaseDetailPage'));
+const DocumentsJobsPage = lazy(() => import('./pages/studio/DocumentsJobsPage'));
+const RagStudioPage = lazy(() => import('./pages/studio/RagStudioPage'));
+const RetrievalExplorerPage = lazy(() => import('./pages/studio/RetrievalExplorerPage'));
+const PlaygroundPage = lazy(() => import('./pages/studio/PlaygroundPage'));
+const ConversationsPage = lazy(() => import('./pages/studio/ConversationsPage'));
+const AgentsPage = lazy(() => import('./pages/studio/AgentsPage'));
+const WorkflowsPage = lazy(() => import('./pages/studio/WorkflowsPage'));
+const EvaluationsPage = lazy(() => import('./pages/studio/EvaluationsPage'));
+const FeedbackPage = lazy(() => import('./pages/studio/FeedbackPage'));
+const KnowledgeIntelligencePage = lazy(() => import('./pages/studio/KnowledgeIntelligencePage'));
+const TracesPage = lazy(() => import('./pages/studio/TracesPage'));
+const AnalyticsPage = lazy(() => import('./pages/studio/AnalyticsPage'));
+const StudioSettingsPage = lazy(() => import('./pages/studio/SettingsPage'));
 
 /**
  * Protected route wrapper — redirects to onboarding if not authenticated.
  */
 function ProtectedRoute({ children }) {
-  const { token, loading } = useAuth();
+  const { token, loading, user } = useAuth();
+  const location = useLocation();
   if (loading) return <LoadingScreen />;
   if (!token) return <Navigate to="/onboarding" replace />;
+  // Intent fork: signed-in users without an intent choose once (farmer/builder/org).
+  if (user && !user.intent && !location.pathname.startsWith('/onboarding/intent')) {
+    return <Navigate to="/onboarding/intent" replace />;
+  }
   return children;
 }
 
@@ -41,9 +62,9 @@ function ProtectedRoute({ children }) {
  * Public route wrapper — redirects to app if already authenticated.
  */
 function PublicRoute({ children }) {
-  const { token, loading } = useAuth();
+  const { token, loading, user } = useAuth();
   if (loading) return <LoadingScreen />;
-  if (token) return <Navigate to="/app/dashboard" replace />;
+  if (token) return <Navigate to={user?.intent === 'builder' ? '/studio' : '/app/dashboard'} replace />;
   return children;
 }
 
@@ -58,6 +79,7 @@ export default function App() {
               {/* Public routes */}
               <Route path="/" element={<PublicRoute><LandingPage /></PublicRoute>} />
               <Route path="/onboarding" element={<PublicRoute><OnboardingPage /></PublicRoute>} />
+              <Route path="/onboarding/intent" element={<ProtectedRoute><IntentForkPage /></ProtectedRoute>} />
 
               {/* Protected app routes */}
               <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
@@ -70,15 +92,40 @@ export default function App() {
                 <Route path="emergency" element={<EmergencyPage />} />
                 <Route path="soil" element={<SoilPage />} />
                 <Route path="water" element={<WaterPage />} />
-                <Route path="finance" element={<FinancePage />} />
-                <Route path="community" element={<CommunityPage />} />
-                <Route path="marketplace" element={<MarketplacePage />} />
                 <Route path="planner" element={<PlannerPage />} />
-                <Route path="traceability" element={<TraceabilityPage />} />
-                <Route path="sustainability" element={<SustainabilityPage />} />
                 <Route path="field" element={<FieldHubPage />} />
+                {/* Deferred pages: keep old bookmarks working instead of
+                    silently dumping users on the landing page. */}
+                <Route path="community" element={<Navigate to="/app/field" replace />} />
+                <Route path="marketplace" element={<Navigate to="/app/market" replace />} />
+                <Route path="traceability" element={<Navigate to="/app/field" replace />} />
+                <Route path="sustainability" element={<Navigate to="/app/field" replace />} />
+                <Route path="finance" element={<Navigate to="/app/diary" replace />} />
                 <Route path="profile" element={<ProfileHubPage />} />
                 <Route path="profile/edit" element={<ProfileEditPage />} />
+              </Route>
+
+              {/* Studio (platform) routes — separate layout, shared auth */}
+              <Route path="/studio" element={<ProtectedRoute><StudioLayout /></ProtectedRoute>}>
+                <Route index element={<StudioOverviewPage />} />
+                <Route path="overview" element={<StudioOverviewPage />} />
+                <Route path="playground" element={<PlaygroundPage />} />
+                <Route path="conversations" element={<ConversationsPage />} />
+                <Route path="providers" element={<ProvidersPage />} />
+                <Route path="models" element={<ModelsPage />} />
+                <Route path="knowledge" element={<KnowledgeBasesPage />} />
+                <Route path="knowledge/:kbId" element={<KnowledgeBaseDetailPage />} />
+                <Route path="knowledge-documents" element={<DocumentsJobsPage />} />
+                <Route path="rag" element={<RagStudioPage />} />
+                <Route path="retrieval" element={<RetrievalExplorerPage />} />
+                <Route path="evaluation" element={<EvaluationsPage />} />
+                <Route path="feedback" element={<FeedbackPage />} />
+                <Route path="knowledge-intelligence" element={<KnowledgeIntelligencePage />} />
+                <Route path="agents" element={<AgentsPage />} />
+                <Route path="workflows" element={<WorkflowsPage />} />
+                <Route path="traces" element={<TracesPage />} />
+                <Route path="analytics" element={<AnalyticsPage />} />
+                <Route path="settings" element={<StudioSettingsPage />} />
               </Route>
 
               {/* Catch-all */}
