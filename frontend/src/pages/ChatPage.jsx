@@ -438,7 +438,7 @@ export default function ChatPage() {
           });
         },
         /* onDone */
-        (fullText, tts_path) => {
+        (fullText, tts_path, payload) => {
           setMessages((m) => {
             const copy = [...m];
             const last = copy[copy.length - 1];
@@ -448,6 +448,8 @@ export default function ChatPage() {
                 content: fullText,
                 streaming: false,
                 tts_path: tts_path ?? null,
+                evidence_quality: payload?.evidence_quality ?? null,
+                confidence: payload?.confidence ?? null,
               };
             }
             return copy;
@@ -581,7 +583,7 @@ export default function ChatPage() {
           setMessages((m) => {
             const updated = [
               ...m,
-              { role: 'assistant', content: res.reply_text, ts: Date.now(), tts_path: res.tts_path ?? null },
+              { role: 'assistant', content: res.reply_text, ts: Date.now(), tts_path: res.tts_path ?? null, evidence_quality: res.evidence_quality ?? null, vision_quality: res.vision_quality ?? null, confidence: res.confidence ?? null },
             ];
             setTimeout(() => maybeAutoPlay(res.tts_path, updated.length - 1), 50);
             return updated;
@@ -619,7 +621,7 @@ export default function ChatPage() {
       setMessages((m) => {
         const updated = [
           ...m,
-          { role: 'assistant', content: res.reply_text, ts: Date.now(), tts_path: res.tts_path ?? null },
+          { role: 'assistant', content: res.reply_text, ts: Date.now(), tts_path: res.tts_path ?? null, evidence_quality: res.evidence_quality ?? null, vision_quality: res.vision_quality ?? null, confidence: res.confidence ?? null },
         ];
         setTimeout(() => maybeAutoPlay(res.tts_path, updated.length - 1), 50);
         return updated;
@@ -743,6 +745,32 @@ export default function ChatPage() {
                               )}
                             </a>
                           ))}
+                        </div>
+                      )}
+                      {/* Evidence-quality badge: weak/none evidence is shown, never hidden */}
+                      {msg.role === 'assistant' && msg.evidence_quality && (
+                        <div className="mt-2">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium border ${
+                              msg.evidence_quality.level === 'strong'
+                                ? 'bg-primary/10 text-primary-dark border-primary/30'
+                                : msg.evidence_quality.level === 'moderate'
+                                  ? 'bg-info-light text-info-dark border-info'
+                                  : 'bg-warning-light text-warning-dark border-warning'
+                            }`}
+                            title={(msg.evidence_quality.reasons || []).join('; ')}
+                          >
+                            Evidence: {msg.evidence_quality.level}
+                            {msg.evidence_quality.should_abstain ? ' — insufficient evidence' : ''}
+                            {typeof msg.confidence === 'number' ? ` · confidence ${Math.round(msg.confidence * 100)}%` : ''}
+                          </span>
+                        </div>
+                      )}
+                      {/* Image-quality warning for photo diagnosis (never a confirmed diagnosis) */}
+                      {msg.role === 'assistant' && msg.vision_quality && !msg.vision_quality.usable && (
+                        <div className="mt-2 rounded-input border border-warning bg-warning-light px-3 py-1.5 text-xs text-warning-dark">
+                          Photo quality looks poor ({(msg.vision_quality.issues || []).join(', ') || 'unusable'}).
+                          Please retake a sharper, brighter photo in daylight.
                         </div>
                       )}
                       {msg.role === 'assistant' && msg.tools?.length > 0 && (

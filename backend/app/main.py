@@ -726,6 +726,7 @@ async def upload_audio(
                     "tool_traces": intelligence_meta.get("tool_traces"),
                     "confidence": intelligence_meta.get("confidence"),
                     "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+                    "evidence_quality": intelligence_meta.get("evidence_quality"),
                 }
             )
         saved_conv_id = await save_conversation_to_db(
@@ -766,6 +767,7 @@ async def upload_audio(
             "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
             "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
             "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
+            "evidence_quality": intelligence_meta.get("evidence_quality") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())
@@ -806,7 +808,9 @@ async def upload_image(
         # The agent is text-only: run the actual vision models first and give
         # the agent their findings as text. Previously it was handed only a
         # file path and pretended to have seen the image.
-        vision_text = await asyncio.to_thread(VisionService().analyze_image, image_path, "disease")
+        _vision = await asyncio.to_thread(VisionService().analyze_image_structured, image_path, "disease")
+        vision_text = _vision["findings"]
+        vision_quality = _vision.get("quality")
 
         # Prefer the intelligence orchestrator (workspace LLM when configured,
         # real tools + safety guard) — the legacy CrewAI/env path dead-ends
@@ -874,13 +878,14 @@ async def upload_image(
         )
 
         user_db_id = current_user.id
-        image_metadata = {"gps": initial_state["gps"]}
+        image_metadata = {"gps": initial_state["gps"], "vision_quality": vision_quality}
         if intelligence_meta:
             image_metadata.update({
                 "sources": intelligence_meta.get("sources"),
                 "tool_traces": intelligence_meta.get("tool_traces"),
                 "confidence": intelligence_meta.get("confidence"),
                 "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+                    "evidence_quality": intelligence_meta.get("evidence_quality"),
             })
         saved_conv_id = await save_conversation_to_db(
             db,
@@ -913,6 +918,7 @@ async def upload_image(
             "transcript": question,
             "reply_text": reply_text,
             "vision_findings": vision_text,
+            "vision_quality": vision_quality,
             "tts_path": tts_path,
             "user_id": current_user.external_id,
             "gps": initial_state["gps"],
@@ -920,6 +926,7 @@ async def upload_image(
             "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
             "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
             "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
+            "evidence_quality": intelligence_meta.get("evidence_quality") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())
@@ -1031,6 +1038,7 @@ async def chat(
                     "tool_traces": intelligence_meta.get("tool_traces"),
                     "confidence": intelligence_meta.get("confidence"),
                     "simulated_data_used": intelligence_meta.get("simulated_data_used"),
+                    "evidence_quality": intelligence_meta.get("evidence_quality"),
                 }
             )
         saved_conv_id = await save_conversation_to_db(
@@ -1070,6 +1078,7 @@ async def chat(
             "tool_traces": intelligence_meta.get("tool_traces") if intelligence_meta else None,
             "confidence": intelligence_meta.get("confidence") if intelligence_meta else None,
             "simulated_data_used": intelligence_meta.get("simulated_data_used") if intelligence_meta else None,
+            "evidence_quality": intelligence_meta.get("evidence_quality") if intelligence_meta else None,
         })
     except Exception as e:
         logger.error("Endpoint failed", error=str(e), traceback=traceback.format_exc())

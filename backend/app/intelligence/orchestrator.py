@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 from typing import Dict, List, Optional
 
+from app.intelligence.evidence import assess_evidence, cap_confidence
 from app.intelligence.farmer_context import FarmerContextAssembler
 from app.intelligence.intent import classify_intent
 from app.intelligence.retrieval import get_retrieval_layer
@@ -25,12 +26,46 @@ from app.services.agricultural_safety import guard_advice
 
 logger = logging.getLogger("IntelligenceOrchestrator")
 
+_NATIONAL_REGIONS = {"", "bangladesh", "national", "all", "countrywide"}
+
+
+def _kb_matches_context(meta: dict, ctx) -> bool:
+    """True when a KB's crop/region/season tags don't conflict with the
+    farmer's assembled context. Untagged dimensions always match; a
+    national-scope KB matches every district."""
+    if ctx is None:
+        return True
+    kb_season = str(meta.get("season") or "").strip().lower()
+    season = str(getattr(ctx, "season", None) or "").strip().lower()
+    if season and kb_season and season != kb_season:
+        return False
+    kb_region = str(meta.get("region") or "").strip().lower()
+    district = str(getattr(ctx, "district", None) or "").strip().lower()
+    if district and kb_region and kb_region not in _NATIONAL_REGIONS and kb_region != district:
+        return False
+    crops = [str(c).strip().lower() for c in (getattr(ctx, "crops", None) or []) if str(c).strip()]
+    if crops:
+        tags = [str(c).strip().lower() for c in (meta.get("crop_tags") or []) if str(c).strip()]
+        if tags and not (set(tags) & set(crops)):
+            return False
+    return True
+
+
+def filter_kb_ids_by_context(kb_ids, kb_meta: dict, ctx) -> list:
+    """Restrict KBs to context matches; widen to all KBs if nothing matches
+    (filtering must never turn a usable corpus into an empty one)."""
+    ids = list(kb_ids or [])
+    if ctx is None or not ids:
+        return ids
+    matched = [i for i in ids if _kb_matches_context(kb_meta.get(i, {}), ctx)]
+    return matched or ids
+
 
 class IntelligenceOrchestrator:
     def __init__(self):
         self.retrieval = get_retrieval_layer()
 
-    async def _retrieve_sources(self, db, message: str, user_id_int: int) -> List[Source]:
+    async def _retrieve_sources(self, db, message: str, user_id_int: int, ctx=None) -> List[Source]:
         """Workspace-KB retrieval (BM25/hybrid over persisted chunks).
 
         Active only when KB_RAG_ENABLED=true. Includes the user's own
@@ -84,6 +119,7 @@ class IntelligenceOrchestrator:
                 await db.execute(
                     _select(
                         _KB.id, _KB.trust_level, _KB.source_authority, _KB.region, _KB.season,
+                        _KB.crop_tags,
                     ).where(_KB.workspace_id.in_(workspaces_seen))
                 )
             ).all()
@@ -93,7 +129,11 @@ class IntelligenceOrchestrator:
                     "authority": kb_row[2],
                     "region": kb_row[3],
                     "season": kb_row[4],
+                    "crop_tags": kb_row[5] or [],
                 }
+            # Region/season/crop-aware selection (I-05): prefer KBs whose
+            # spine tags match this farmer's context; widen gracefully.
+            allowed_kb_ids = set(filter_kb_ids_by_context(list(kb_meta.keys()), kb_meta, ctx))
             for ws_id in workspaces_seen:
                 ws_kb_ids = [
                     r[0]
@@ -101,6 +141,7 @@ class IntelligenceOrchestrator:
                         await db.execute(_select(_KB.id).where(_KB.workspace_id == ws_id, _KB.is_archived.is_(False)))
                     ).all()
                 ]
+                ws_kb_ids = [i for i in ws_kb_ids if i in allowed_kb_ids]
                 if not ws_kb_ids:
                     continue
                 hits = await _retrieve(
@@ -152,7 +193,7 @@ class IntelligenceOrchestrator:
         )
 
         # 2. Retrieval (RAG) — workspace KBs when KB_RAG_ENABLED, else legacy corpus.
-        sources: List[Source] = await self._retrieve_sources(db, message, user_id_int)
+        sources: List[Source] = await self._retrieve_sources(db, message, user_id_int, ctx)
         if not sources:
             sources = self.retrieval.retrieve(message, k=4)
 
@@ -177,11 +218,15 @@ class IntelligenceOrchestrator:
             elif trace.error:
                 evidence.append(f"- {name}: unavailable ({trace.error})")
 
+        # Evidence quality gates generation: a nonsense/empty retrieval must
+        # produce an honest "insufficient evidence" reply, not fluent advice.
+        evidence_quality = assess_evidence(sources, traces)
+
         # 4. Synthesize — prefer the user's workspace chat model (Studio
         # provider connection, e.g. Groq) so connecting a provider in the
         # Studio also powers the farmer experience; fall back to the
         # env-configured legacy LLM when no workspace model is configured.
-        prompt = self._build_prompt(message, ctx, sources, evidence, history, language)
+        prompt = self._build_prompt(message, ctx, sources, evidence, history, language, evidence_quality)
         ws_result = await self._synthesize_with_workspace_llm(db, user_id_int, prompt, language)
         if ws_result:
             answer = ws_result["text"]
@@ -219,8 +264,8 @@ class IntelligenceOrchestrator:
                 except Exception:
                     pass
 
-        # 5. Confidence + provenance
-        confidence = self._confidence(ctx, traces, simulated)
+        # 5. Confidence + provenance (capped by the evidence actually retrieved)
+        confidence = cap_confidence(self._confidence(ctx, traces, simulated), evidence_quality)
         result = IntelligenceResult(
             answer=answer,
             sources=sources,
@@ -229,6 +274,7 @@ class IntelligenceOrchestrator:
             confidence=round(confidence, 2),
             simulated_data_used=simulated,
             language=language,
+            evidence_quality=evidence_quality,
         )
         return result
 
@@ -285,7 +331,7 @@ class IntelligenceOrchestrator:
             return None
 
     @staticmethod
-    def _build_prompt(message, ctx, sources, evidence, history, language) -> str:
+    def _build_prompt(message, ctx, sources, evidence, history, language, evidence_quality=None) -> str:
         lang_name = "Bengali (Bangla)" if language in ("bn", "bengali", "bn-BD") else "English"
         lines = [f"USER QUESTION: {message}", "", f"LANGUAGE TO REPLY IN: {lang_name}", ""]
 
@@ -317,7 +363,24 @@ class IntelligenceOrchestrator:
             "- Cite retrieved knowledge with [n] where you use it.",
             "- If live data is limited or simulated, state that briefly and advise verifying with the local DAE office.",
             "- Be concise, actionable, and friendly. Reply in the requested language.",
+            "- Distinguish verified source information from your own interpretation; never invent doses, prices, or dates.",
         ]
+        if evidence_quality and evidence_quality.get("should_abstain"):
+            lines += [
+                "",
+                f"EVIDENCE WARNING: retrieval quality is '{evidence_quality.get('level')}' "
+                f"(reasons: {'; '.join(evidence_quality.get('reasons') or [])}).",
+                "- You must NOT invent agricultural advice. Clearly tell the farmer (in the reply language) "
+                "that the available knowledge sources do not contain reliable evidence for this question.",
+                "- Suggest contacting the local DAE office or an agricultural expert, and ask at most the "
+                "clarifying details that would matter (crop, location/district, season, symptoms).",
+            ]
+        elif evidence_quality and evidence_quality.get("level") == "weak":
+            lines += [
+                "",
+                "EVIDENCE WARNING: retrieval quality is 'weak'. Treat any answer as provisional, "
+                "state the uncertainty plainly, and advise verifying with the local DAE office.",
+            ]
         return "\n".join(lines)
 
     @staticmethod

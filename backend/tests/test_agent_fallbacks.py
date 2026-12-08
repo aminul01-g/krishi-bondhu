@@ -24,11 +24,21 @@ class TestVisionServiceFallbackChain:
             result = svc._tier2_groq_vision("/fake/path.jpg", "disease")
             assert result is None
 
+    @staticmethod
+    def _valid_photo(tmp_path, name):
+        """A real, usable photo (the mission-six quality gate rejects
+        unreadable bytes before any tier runs, by design)."""
+        import numpy as np
+        from PIL import Image
+
+        rng = np.random.default_rng(11)
+        img_path = tmp_path / name
+        Image.fromarray(rng.integers(0, 256, (400, 400, 3)).astype("uint8")).save(str(img_path))
+        return img_path
+
     def test_full_fallback_to_offline(self, tmp_path):
         """When all tiers fail, should return offline response."""
-        # Create a dummy image file
-        img_path = tmp_path / "test.jpg"
-        img_path.write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+        img_path = self._valid_photo(tmp_path, "test.jpg")
 
         with patch.dict(os.environ, {"HUGGINGFACE_API_KEY": "", "GROQ_API_KEY": ""}):
             from app.services.vision_service import VisionService
@@ -38,8 +48,7 @@ class TestVisionServiceFallbackChain:
 
     def test_soil_fallback_to_offline(self, tmp_path):
         """Soil analysis should also fall back to offline."""
-        img_path = tmp_path / "soil.jpg"
-        img_path.write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 100)
+        img_path = self._valid_photo(tmp_path, "soil.jpg")
 
         with patch.dict(os.environ, {"HUGGINGFACE_API_KEY": "", "GROQ_API_KEY": ""}):
             from app.services.vision_service import VisionService

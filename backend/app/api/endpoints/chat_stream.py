@@ -245,6 +245,7 @@ async def chat_stream(
                     "full_text": reply_text,
                     "confidence": round(confidence, 2) if result else 1.0,
                     "simulated_data_used": simulated_data_used,
+                    "evidence_quality": result.evidence_quality if result else None,
                 }
             )
 

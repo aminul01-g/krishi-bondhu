@@ -64,6 +64,9 @@ class IntelligenceResult:
     simulated_data_used: bool = False
     language: str = "en"
     error: Optional[str] = None
+    # Evidence-quality verdict for this answer (see intelligence/evidence.py):
+    # {level, score, should_abstain, reasons, ...} or None when not assessed.
+    evidence_quality: Optional[Dict[str, Any]] = None
 
     def to_payload(self) -> Dict[str, Any]:
         """Serialize for the API. None fields are dropped for clean JSON."""
