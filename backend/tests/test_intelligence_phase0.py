@@ -88,8 +88,14 @@ def test_retrieval_semantic_returns_ranked_sources():
     layer = RetrievalLayer()
     sources = layer.retrieve("rice stem borer management", k=3)
     assert sources
-    # top result should be the stem-borer doc
-    assert sources[0].id == "stem-borer"
+    # The stem-borer doc must rank first: its title is the exact query and
+    # it is the only doc about stem-borer management. Retrieval is a hybrid
+    # of semantic similarity and keyword overlap — semantic-only ranked it
+    # 4th (sims 0.646 / 0.597 / 0.539 for the agronomy docs vs 0.478), while
+    # the hybrid puts it #1 (combined 0.739 vs 0.698 for the calendar doc).
+    assert sources[0].id == "stem-borer", (
+        f"expected stem-borer first, got {[s.id for s in sources]}"
+    )
 
 
 # ---------------------------------------------------------------------------

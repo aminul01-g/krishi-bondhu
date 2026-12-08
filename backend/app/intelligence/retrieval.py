@@ -5,6 +5,15 @@ Design goals:
   * Graceful degradation: if the model can't load (no network / offline),
     fall back to a transparent keyword overlap scorer so retrieval still works.
   * Caches embeddings to disk so repeated cold starts are fast.
+  * Hybrid ranking when embeddings are available: semantic cosine blended
+    with keyword overlap. Pure semantic ranking fails on this corpus for
+    exact-term queries — e.g. "rice stem borer management" ranked three
+    generic agronomy docs above the pest doc whose title is the exact query
+    (semantic sims 0.646 / 0.597 / 0.539 vs 0.478 for stem-borer), because
+    the generic terms "rice" + "management" dominate the embedding. Blending
+    in keyword overlap (stem-borer 1.00 vs 0.75 / 0.25 / 0.50 for those docs)
+    puts the exact-term doc first while keeping semantic ranking for
+    paraphrases.
 """
 from __future__ import annotations
 
@@ -22,6 +31,14 @@ logger = logging.getLogger("RetrievalLayer")
 
 _CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
 _CACHE_FILE = os.path.join(_CACHE_DIR, "kb_embeddings.npz")
+
+# Hybrid blend weights (must sum to 1). Semantic cosine and keyword overlap
+# are both in [0, 1]. 0.5/0.5 is verified on the real model: for
+# "rice stem borer management" it ranks stem-borer #1 (combined 0.739) ahead
+# of rice-aman-calendar (0.698), rice-boro-water (0.520) and
+# fertilizer-balance (0.423); semantic-only had stem-borer 4th.
+SEMANTIC_WEIGHT = 0.5
+KEYWORD_WEIGHT = 0.5
 
 _BN_STOP = set("এবং ও সে তার এর থেকে করে যে হয় না এক এই সেই আছে তা হল".split())
 _EN_STOP = set(
@@ -88,10 +105,22 @@ class RetrievalLayer:
     def retrieve(self, query: str, k: int = 4) -> List[Source]:
         self._ensure_embeddings()
         if self._emb is not None:
-            return self._semantic_retrieve(query, k)
+            return self._hybrid_retrieve(query, k)
         return self._keyword_retrieve(query, k)
 
-    def _semantic_retrieve(self, query: str, k: int) -> List[Source]:
+    def _keyword_scores(self, query: str) -> np.ndarray:
+        """Keyword overlap (0..1) per doc, aligned with self.docs."""
+        q_tokens = _tokenize(query)
+        scores = []
+        for d in self.docs:
+            doc_tokens = _tokenize(f"{d.title} {d.text} {' '.join(d.tags or [])}")
+            if not q_tokens:
+                scores.append(0.0)
+            else:
+                scores.append(len(q_tokens & doc_tokens) / len(q_tokens))
+        return np.array(scores, dtype=np.float32)
+
+    def _hybrid_retrieve(self, query: str, k: int) -> List[Source]:
         from app.services.embedding_service import encode_text
 
         q = np.array(encode_text(query), dtype=np.float32)
@@ -99,7 +128,9 @@ class RetrievalLayer:
         if n > 0:
             q = q / n
         sims = self._emb @ q  # cosine already normalized
-        idx = np.argsort(-sims)[:k]
+        kw = self._keyword_scores(query)
+        combined = SEMANTIC_WEIGHT * sims + KEYWORD_WEIGHT * kw
+        idx = np.argsort(-combined)[:k]
         out: List[Source] = []
         for i in idx:
             d = self.docs[i]
@@ -109,33 +140,26 @@ class RetrievalLayer:
                     title=d.title,
                     snippet=d.text[:240],
                     url=d.url,
-                    score=round(float(sims[i]), 4),
+                    score=round(float(combined[i]), 4),
                 )
             )
         return out
 
     def _keyword_retrieve(self, query: str, k: int) -> List[Source]:
-        q_tokens = _tokenize(query)
-        scored = []
-        for d in self.docs:
-            doc_tokens = _tokenize(f"{d.title} {d.text} {' '.join(d.tags or [])}")
-            if not q_tokens:
-                overlap = 0.0
-            else:
-                overlap = len(q_tokens & doc_tokens) / len(q_tokens)
-            scored.append((overlap, d))
-        scored.sort(key=lambda x: -x[0])
+        scores = self._keyword_scores(query)
+        order = np.argsort(-scores)[:k]
         out: List[Source] = []
-        for score, d in scored[:k]:
-            if score <= 0:
+        for i in order:
+            if scores[i] <= 0:
                 continue
+            d = self.docs[i]
             out.append(
                 Source(
                     id=d.id,
                     title=d.title,
                     snippet=d.text[:240],
                     url=d.url,
-                    score=round(float(score), 4),
+                    score=round(float(scores[i]), 4),
                 )
             )
         return out

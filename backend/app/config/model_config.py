@@ -1,6 +1,8 @@
 import os
 import logging
 
+import torch
+
 logger = logging.getLogger("ModelConfig")
 
 class ModelRegistry:

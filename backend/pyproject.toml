@@ -84,6 +84,11 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "--tb=short"
+pythonpath = ["."]
+# pythonpath = ["."] puts backend/ on sys.path so `import app` works no matter
+# how pytest is invoked. Without it, `python -m pytest` works (python adds
+# cwd) but bare `pytest` — which CI runs — fails at collection with
+# "ModuleNotFoundError: No module named 'app'".
 
 [tool.coverage.run]
 source = ["app"]
