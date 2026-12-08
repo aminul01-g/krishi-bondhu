@@ -62,3 +62,17 @@ output. Summary of gates:
    per-workspace quotas/billing, SSO/OAuth, TypeScript frontend migration.
 9. Refactor legacy `app/utils/vector_utils.py` identifier interpolation behind
    an allowlist (flagged in SECURITY.md).
+
+## Mission Six additions (2026-12-08, branch `mission/innovation-six`)
+
+Delivered and verified (210 backend tests, 33 frontend, live browser journeys incl. a second local-Chromium run — see `IMPLEMENTATION_REPORT.md`):
+
+- **Evidence-quality gate + abstention** in farmer answers (`app/intelligence/evidence.py`): confidence is capped by retrieved-evidence level; insufficient evidence instructs honest abstention; badge in chat (`Evidence: strong/none · confidence …%`).
+- **Context-aware KB retrieval** (`filter_kb_ids_by_context`): farmer season/region/crops prefer matching spine-tagged KBs, graceful widening otherwise.
+- **Photo-quality gate** (`app/services/image_quality.py`): dark/blurry/tiny/unreadable crop photos are refused or warned before any vision tier runs.
+- **NDCG@K** in evaluation metrics (`mean_ndcg_at_k`) + Studio display.
+- **Knowledge Intelligence** (`app/services/knowledge_intelligence.py`, `/knowledge-bases/{id}/intelligence`, Studio page): cross-document numeric contradiction candidates with provenance + crop/topic coverage gaps.
+- **Realistic Bengali/English eval dataset** (20 items, `app/rag/agri_eval_bn.json`) with idempotent Studio seed endpoint, and a reproducible **retrieval ablation** (`backend/scripts/run_retrieval_ablation.py`): keyword NDCG@4 0.701 > hybrid 0.680 > BM25 0.652 on the starter corpus; Bengali-only questions hit 1/6 lexically; dense leg recorded unavailable in this env (no torch/model cache).
+- **B-02 fix** (found by live simulation): default-workspace creation race on SQLite (per-user lock + IntegrityError recovery) and stdlib-logger structlog-kwargs crash (`_StdlibCompatLogger`).
+
+Backlog unchanged above; mission-six prioritization and next steps: `IDEA_SELECTION_REPORT.md`, `INNOVATION_PROGRESS.md` (next: provision multilingual embedding → rerun ablation; I-12 gap-report job; live-provider smoke when keys exist; Docker verification where a daemon is available).

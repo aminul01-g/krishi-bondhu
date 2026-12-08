@@ -288,3 +288,43 @@ being ignored. The existing advisory and 7-day schedule are unchanged.
 The optimizer is a decision aid, not a substitute for local soil testing or extension
 advice; its assumptions are documented in the evaluation report.
 
+## 🧪 Evidence, knowledge intelligence & evaluation (innovation mission six)
+
+The farmer assistant now scores the **evidence behind every answer** before
+generating: weak retrieval caps the displayed confidence and instructs an
+honest "insufficient evidence" reply (with DAE/expert guidance) instead of
+fluent invention — see the `Evidence: strong/none` badge and
+`evidence_quality` in chat payloads (`backend/app/intelligence/evidence.py`).
+Farmer retrieval also prefers knowledge bases whose crop/region/season tags
+match the farmer's context (graceful widening when nothing matches).
+
+Crop photos pass a **quality gate** first (dark/blurry/tiny/unreadable →
+retake advice, no diagnosis) before any vision tier runs
+(`backend/app/services/image_quality.py`).
+
+In **Studio → Knowledge Intelligence**, curators can scan a knowledge base
+for cross-document numeric contradictions (e.g. divergent fertilizer rates,
+shown with both snippets as review candidates — never auto-resolved) and
+crop/topic coverage gaps. **Evaluation** gains NDCG@K, a seeded realistic
+Bengali/English Bangladesh-agriculture dataset (20 items), and a reproducible
+offline ablation (`backend/scripts/run_retrieval_ablation.py`): on the
+starter corpus, keyword (NDCG@4 0.701) ≥ hybrid (0.680) > BM25 (0.652), and
+Bengali-only questions hit just 1/6 lexically against the English corpus —
+the measured case for the multilingual dense leg (see
+[`docs/EXPERIMENTS.md`](./docs/EXPERIMENTS.md)).
+
+Mission-six documentation: [Project assessment](./docs/PROJECT_ASSESSMENT.md) ·
+[Feature inventory](./docs/EXISTING_FEATURE_INVENTORY.md) ·
+[Idea catalog (30 scored)](./docs/IDEA_CATALOG.md) ·
+[Selection report](./docs/IDEA_SELECTION_REPORT.md) ·
+[Experiments](./docs/EXPERIMENTS.md) ·
+[User simulation & UX testing](./docs/USER_SIMULATION_AND_UX_TESTING.md) ·
+[Bugs & fixes](./docs/BUGS_AND_FIXES.md) ·
+[Implementation report](./docs/IMPLEMENTATION_REPORT.md) ·
+[Progress log](./docs/INNOVATION_PROGRESS.md)
+
+Honest limits remain: live-provider quality needs your own keys (Mock-verified
+here), vision accuracy on Bangladeshi field photos is unmeasured, and the
+yield model is still synthetic-trained — each is labeled in-product and
+tracked in [`docs/TECHNICAL_DEBT.md`](./docs/TECHNICAL_DEBT.md).
+
